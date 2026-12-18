@@ -1,0 +1,44 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric}
+\usepackage{xcolor}
+
+\definecolor{cblue}{HTML}{0B3D91}
+\definecolor{cgreen}{HTML}{0B6E4F}
+\definecolor{cred}{HTML}{A31515}
+\definecolor{bglight}{HTML}{F8FAFC}
+\definecolor{bgwarn}{HTML}{FEF2F2}
+\definecolor{bgok}{HTML}{ECFDF5}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=cblue, thick, rounded corners=4pt, fill=bglight, minimum width=3.1cm, minimum height=0.95cm, align=center, inner sep=5pt},
+  dec/.style={draw=cblue, thick, diamond, aspect=2.2, fill=bglight, align=center, inner sep=2pt},
+  okbox/.style={draw=cgreen, thick, rounded corners=4pt, fill=bgok, minimum width=3.1cm, minimum height=0.95cm, align=center, inner sep=5pt},
+  errbox/.style={draw=cred, thick, rounded corners=4pt, fill=bgwarn, minimum width=3.3cm, minimum height=0.95cm, align=center, inner sep=5pt},
+  arr/.style={-{Stealth[length=5pt,width=4pt]}, thick, draw=cblue}
+]
+
+\node[box] (evt) {\textbf{Sự kiện DML}\\(INSERT / UPDATE / DELETE)};
+\node[box, right=0.8cm of evt] (s1) {\textbf{Bước 1}\\INSTEAD OF Trigger};
+\node[dec, right=0.9cm of s1] (s2) {\textbf{Bước 2}\\Kiểm tra Constraints};
+\node[okbox, right=1.1cm of s2] (s3) {\textbf{Bước 3}\\AFTER / FOR Trigger};
+\node[errbox, below=1.0cm of s2] (err) {\textbf{ROLLBACK}\\Hủy hành động INSTEAD OF\\\& không chạy AFTER Trigger};
+
+\draw[arr] (evt) -- (s1);
+\draw[arr] (s1) -- (s2);
+\draw[arr, draw=cgreen] (s2) -- node[above, font=\footnotesize\bfseries, text=cgreen] {Hợp lệ} (s3);
+\draw[arr, draw=cred] (s2) -- node[right, font=\footnotesize\bfseries, text=cred] {Vi phạm} (err);
+
+\node[below=1.05cm of evt.south west, anchor=north west, font=\footnotesize, align=left, draw=gray!60, rounded corners=3pt, fill=white, inner sep=6pt] (vt) {
+  \textbf{Bảng ảo trong Trigger (SQL Server):}\\
+  • \textbf{INSERT}: INSERTED = dòng mới,\; DELETED = rỗng\\
+  • \textbf{UPDATE}: INSERTED = giá trị mới,\; DELETED = giá trị cũ\\
+  • \textbf{DELETE}: INSERTED = rỗng,\; DELETED = dòng bị xóa
+};
+
+\end{tikzpicture}
+\end{document}

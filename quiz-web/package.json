@@ -1,0 +1,12 @@
+{
+  "name": "co2013-quiz-web",
+  "version": "1.0.0",
+  "description": "Trang web trắc nghiệm kiến thức Hệ cơ sở dữ liệu (CO2013) kết nối trực tiếp quiz-bank",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

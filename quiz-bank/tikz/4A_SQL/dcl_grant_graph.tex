@@ -1,0 +1,36 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+\usepackage{xcolor}
+
+\definecolor{cblue}{HTML}{0B3D91}
+\definecolor{cgreen}{HTML}{0B6E4F}
+\definecolor{cred}{HTML}{A31515}
+\definecolor{bgnode}{HTML}{F8FAFC}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  usr/.style={circle, draw=cblue, very thick, fill=bgnode, minimum size=1.15cm, font=\bfseries\normalsize, text=cblue},
+  grant/.style={-{Stealth[length=5.5pt,width=4.5pt]}, thick, draw=cgreen},
+  revoke/.style={-{Stealth[length=5.5pt,width=4.5pt]}, thick, dashed, draw=cred}
+]
+
+\node[usr] (dba) at (0, 0) {DBA};
+\node[usr] (a1)  at (3.6, 0) {A1};
+\node[usr] (a2)  at (8.6, 2.3) {A2};
+\node[usr] (a3)  at (8.6, 0) {A3};
+\node[usr] (a4)  at (13.2, 0) {A4};
+
+\draw[grant] (dba) -- node[above, font=\footnotesize, text=cgreen] {CREATETAB} node[below, font=\footnotesize, text=gray!80!black] {(chủ sở hữu)} (a1);
+\draw[grant] (a1) -- node[above left, font=\footnotesize, text=cgreen, align=center] {INSERT, DELETE\\(không WGO)} (a2);
+\draw[grant] (a1) -- node[above, font=\footnotesize, text=cgreen, align=center] {SELECT\\WITH GRANT OPTION} (a3);
+\draw[grant] (a3) -- node[above, font=\footnotesize, text=cgreen, align=center] {SELECT\\(không WGO)} (a4);
+
+\draw[revoke, bend right=28] (a1) to node[below, font=\footnotesize\bfseries, text=cred] {REVOKE SELECT (A1 $\rightarrow$ A3)} (a3);
+\draw[revoke, bend right=28] (a3) to node[below, font=\footnotesize\bfseries, text=cred] {Tự động thu hồi (A3 $\rightarrow$ A4)} (a4);
+
+\end{tikzpicture}
+\end{document}

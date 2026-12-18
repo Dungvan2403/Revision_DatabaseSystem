@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "co2013-quiz-bank-schema.json",
+  "title": "CO2013 Quiz Bank Chapter Schema",
+  "description": "Chuẩn dữ liệu ngân hàng câu hỏi CO2013 hỗ trợ 5 hình thức câu hỏi và đính kèm hình ảnh cho cả đề bài lẫn từng đáp án.",
+  "type": "object",
+  "required": ["chapter", "title", "sourceSummary", "sourceSlides", "questions"],
+  "properties": {
+    "chapter": { "type": "string" },
+    "title": { "type": "string" },
+    "sourceSummary": { "type": "string" },
+    "sourceSlides": { "type": "array", "items": { "type": "string" } },
+    "version": { "type": "string" },
+    "questions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/question" }
+    }
+  },
+  "$defs": {
+    "codeBlock": {
+      "type": ["object", "null"],
+      "required": ["language", "content"],
+      "properties": {
+        "language": { "type": "string", "enum": ["sql", "ra", "text"] },
+        "content": { "type": "string" }
+      }
+    },
+    "imageMedia": {
+      "type": ["object", "null"],
+      "required": ["src", "alt"],
+      "properties": {
+        "src": { "type": "string", "description": "Đường dẫn tương đối từ thư mục gốc quiz-bank/, ví dụ: assets/4A_SQL/company_schema.png" },
+        "alt": { "type": "string" },
+        "caption": { "type": "string" }
+      }
+    },
+    "optionItem": {
+      "type": "object",
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "code": { "$ref": "#/$defs/codeBlock" },
+        "image": { "$ref": "#/$defs/imageMedia" }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "chapter", "section", "topic", "category", "type", "difficulty", "prompt", "answer", "explanation"],
+      "properties": {
+        "id": { "type": "string" },
+        "chapter": { "type": "string" },
+        "section": { "type": "string" },
+        "topic": { "type": "string" },
+        "category": { "type": "string", "enum": ["theory", "exercise"] },
+        "type": { "type": "string", "enum": ["single_choice", "multi_select", "true_false", "matching", "short_answer"] },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "prompt": {
+          "type": "object",
+          "required": ["text"],
+          "properties": {
+            "text": { "type": "string" },
+            "code": { "$ref": "#/$defs/codeBlock" },
+            "images": { "type": "array", "items": { "$ref": "#/$defs/imageMedia" } }
+          }
+        },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/optionItem" } },
+        "leftItems": { "type": "array", "items": { "$ref": "#/$defs/optionItem" } },
+        "rightItems": { "type": "array", "items": { "$ref": "#/$defs/optionItem" } },
+        "answer": {},
+        "explanation": {
+          "type": "object",
+          "required": ["text", "slideRef"],
+          "properties": {
+            "text": { "type": "string" },
+            "slideRef": { "type": "string" },
+            "trapNote": { "type": ["string", "null"] }
+          }
+        }
+      }
+    }
+  }
+}

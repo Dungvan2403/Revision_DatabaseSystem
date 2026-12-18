@@ -1,0 +1,8 @@
+node_modules/
+quiz-bank/tikz/_build/
+*.log
+*.aux
+*.out
+*.toc
+.DS_Store
+Thumbs.db

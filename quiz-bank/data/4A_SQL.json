@@ -1,0 +1,3757 @@
+{
+  "chapter": "4A_SQL",
+  "title": "4A: Structured Query Language (SQL cơ bản, DDL, DML, Triggers, Views, DCL)",
+  "sourceSummary": "../slide/summaries/4A_SQL.pdf",
+  "sourceSlides": [
+    "../slide/4A_SQL.pdf",
+    "../slide/COMPANY schema.pdf"
+  ],
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "4A-TH-01",
+      "chapter": "4A_SQL",
+      "section": "1. Introduction of Structured Query Language",
+      "topic": "Basic SQL",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "sql-basics",
+        "non-procedural"
+      ],
+      "prompt": {
+        "text": "SQL (Structured Query Language) là ngôn ngữ phi thủ tục (non-procedural language), nghĩa là người dùng chỉ mô tả dữ liệu cần lấy thay vì chỉ rõ từng bước thuật toán truy xuất.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. SQL là ngôn ngữ chuẩn mang tính khai báo (phi thủ tục) dùng để quản trị và thao tác CSDL quan hệ; DBMS sẽ tự quyết định kế hoạch thực thi truy vấn.",
+        "slideRef": "4A_SQL.pdf tr. 4 (và đề Quiz-SQL CO2013)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-02",
+      "chapter": "4A_SQL",
+      "section": "1. Introduction of Structured Query Language",
+      "topic": "Phân loại Basic SQL (DDL, DML, DCL)",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "ddl",
+        "dml",
+        "dcl",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi nhóm lệnh SQL cơ bản ở cột trái với đúng tập các lệnh đại diện tương ứng ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "DDL (Data Definition Language)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "DML (Data Manipulation Language)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "DCL (Data Control Language)",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "SELECT, INSERT, UPDATE, DELETE",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "COMMIT, ROLLBACK, GRANT, REVOKE",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "CREATE, ALTER, DROP",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R1",
+        "L3": "R2"
+      },
+      "explanation": {
+        "text": "Theo phân loại Basic SQL trên slide: DDL gồm CREATE, ALTER, DROP; DML gồm SELECT, INSERT, UPDATE, DELETE; DCL gồm COMMIT, ROLLBACK, GRANT, REVOKE.",
+        "slideRef": "4A_SQL.pdf tr. 4",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-03",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Schema, Catalog và Base vs Virtual Tables",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "schema",
+        "catalog",
+        "base-table",
+        "virtual-relation"
+      ],
+      "prompt": {
+        "text": "Phát biểu nào sau đây mô tả CHÍNH XÁC nhất mối quan hệ giữa Catalog, Schema, Base table và Virtual relation trong SQL?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Catalog là một tập hợp có đặt tên gồm nhiều Schema; Base table được DBMS tạo và lưu trữ thực sự thành tệp, còn Virtual relation được tạo qua CREATE VIEW.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Schema là một tập hợp có đặt tên gồm nhiều Catalog; cả Base table lẫn Virtual relation đều bắt buộc lưu dữ liệu vật lý riêng biệt.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Base table được tạo bằng CREATE VIEW, còn Virtual relation được tạo bằng CREATE TABLE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Mọi đặc tả của DDL chỉ nằm trong mã nguồn ứng dụng và không được lưu bên trong cơ sở dữ liệu.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Slide định nghĩa Schema là nhóm các bảng và cấu trúc thuộc cùng một ứng dụng, Catalog là tập hợp có đặt tên gồm nhiều schema; Base table lưu thực sự thành tệp bởi DBMS, còn Virtual relation tạo bằng CREATE VIEW.",
+        "slideRef": "4A_SQL.pdf tr. 6, 8–9",
+        "trapNote": "Cẩn thận bị đảo ngược giữa Catalog (lớn hơn) và Schema (nhỏ hơn)."
+      }
+    },
+    {
+      "id": "4A-TH-04",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Basic Data Types (TIMESTAMP, INTERVAL, BIT, CHAR/VARCHAR)",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "data-types",
+        "timestamp",
+        "interval",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những phát biểu nào sau đây ĐÚNG về các kiểu dữ liệu trong chuẩn SQL được trình bày ở bài giảng 4A?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểu TIMESTAMP gồm cả trường DATE và TIME, cộng thêm tối thiểu 6 vị trí chữ số cho phần thập phân của giây và có tùy chọn WITH TIME ZONE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Kiểu INTERVAL chỉ định một giá trị tương đối dùng để cộng thêm hoặc trừ bớt vào một giá trị tuyệt đối của date, time hoặc timestamp.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Kiểu Boolean trong SQL chỉ có đúng hai giá trị là TRUE và FALSE, không bao giờ nhận giá trị NULL.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Kiểu chuỗi ký tự độ dài biến đổi có thể khai báo bằng VARCHAR(n), CHAR VARYING(n) hoặc CHARACTER VARYING(n).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": {
+        "text": "Các ý (a), (b), (d) đúng hoàn toàn theo slide tr. 12–13. Ý (c) sai vì kiểu Boolean trong SQL nhận 3 giá trị: TRUE, FALSE hoặc NULL.",
+        "slideRef": "4A_SQL.pdf tr. 12–13",
+        "trapNote": "Bẫy hay gặp: Boolean trong SQL có 3 giá trị (TRUE, FALSE, NULL) chứ không chỉ 2 giá trị."
+      }
+    },
+    {
+      "id": "4A-TH-05",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Domains (CREATE DOMAIN)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "domain",
+        "ddl"
+      ],
+      "prompt": {
+        "text": "Trong SQL chuẩn, việc dùng CREATE DOMAIN giúp dễ dàng thay đổi kiểu dữ liệu khi miền đó được nhiều thuộc tính cùng sử dụng và làm tăng tính dễ đọc của lược đồ.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. Đây chính là hai ưu điểm cốt lõi của CREATE DOMAIN được nêu trên slide tr. 14 (ví dụ tạo SSN_TYPE hay D_NUM kèm CHECK).",
+        "slideRef": "4A_SQL.pdf tr. 14",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-06",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Referential Triggered Actions (FOREIGN KEY)",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "medium",
+      "tags": [
+        "foreign-key",
+        "referential-integrity",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi hành động tham chiếu (Referential triggered action) của FOREIGN KEY khi xóa/cập nhật bảng cha với đúng ý nghĩa của nó.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "RESTRICT (mặc định)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "CASCADE",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "SET NULL",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "SET DEFAULT",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Lan truyền thao tác xóa hoặc cập nhật sang các bản ghi con tham chiếu",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Từ chối thao tác nếu còn bản ghi con đang tham chiếu tới",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Đặt giá trị cột khóa ngoại ở bảng con về giá trị mặc định đã khai báo",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "Đặt giá trị cột khóa ngoại ở bảng con thành NULL",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R2",
+        "L2": "R1",
+        "L3": "R4",
+        "L4": "R3"
+      },
+      "explanation": {
+        "text": "Bốn hành động kích hoạt tham chiếu của FOREIGN KEY gồm RESTRICT (mặc định -- từ chối), CASCADE (lan truyền), SET NULL (đặt về NULL) và SET DEFAULT (đặt về giá trị mặc định).",
+        "slideRef": "4A_SQL.pdf tr. 18",
+        "trapNote": "Nhớ rằng hành động mặc định khi không ghi ON DELETE / ON UPDATE là RESTRICT."
+      }
+    },
+    {
+      "id": "4A-TH-07",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Specifying Constraints (Attribute, Key, Tuple, Naming)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "constraints",
+        "default",
+        "check",
+        "naming"
+      ],
+      "prompt": {
+        "text": "Phát biểu nào sau đây là SAI về việc khai báo ràng buộc trong lệnh CREATE TABLE?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu không khai báo mệnh đề DEFAULT cho một thuộc tính không có NOT NULL, giá trị mặc định của thuộc tính đó là NULL.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Đặt tên ràng buộc bằng từ khóa CONSTRAINT là bắt buộc đối với mọi khóa ngoại trong SQL.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Mệnh đề UNIQUE dùng để chỉ định khóa thay thế (khóa phụ -- alternate/secondary key).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Ràng buộc CHECK mức bảng được kiểm tra trên từng bộ dữ liệu riêng lẻ khi chèn mới hoặc cập nhật.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các phát biểu trên đều đúng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Phát biểu (b) sai vì việc đặt tên ràng buộc bằng từ khóa CONSTRAINT là tùy chọn (optional), dù rất hữu ích khi cần xóa/thay thế ràng buộc sau này.",
+        "slideRef": "4A_SQL.pdf tr. 16–17, 22, 24",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-08",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Lỗi khóa ngoại khi tạo bảng và phạm vi CHECK",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "foreign-key",
+        "circular-reference",
+        "check",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những tình huống nào sau đây có thể gây lỗi hoặc không thể biểu diễn trực tiếp chỉ bằng một lệnh CREATE TABLE đơn lẻ?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Hai bảng có tham chiếu vòng (circular references) với nhau như EMPLOYEE và DEPARTMENT.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Khóa ngoại tham chiếu đến một bảng cha chưa được tạo trước đó.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Ràng buộc toàn cục liên quan nhiều bảng (cần dùng CREATE ASSERTION hoặc TRIGGER).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Khai báo khóa chính gồm hai thuộc tính bằng PRIMARY KEY (Dnumber, Dlocation).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Slide tr. 9 chỉ rõ lỗi khóa ngoại xảy ra khi có tham chiếu vòng hoặc tham chiếu bảng chưa tạo; tr. 24 và 94 nêu ràng buộc tổng quát liên bảng cần CREATE ASSERTION (hoặc TRIGGER). Khóa chính nhiều thuộc tính (d) khai báo hoàn toàn bình thường ở mức bảng.",
+        "slideRef": "4A_SQL.pdf tr. 9, 17, 24, 94",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-09",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "DROP Command (CASCADE vs RESTRICT)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "drop",
+        "cascade",
+        "restrict"
+      ],
+      "prompt": {
+        "text": "Điều gì xảy ra khi thực thi lệnh DROP TABLE Department với tùy chọn mặc định RESTRICT nếu đang có một View hoặc khóa ngoại từ bảng khác tham chiếu tới Department?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng Department cùng toàn bộ View và ràng buộc tham chiếu đến nó bị xóa tự động.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Lệnh xóa bị từ chối vì bảng chỉ được xóa khi không còn bị tham chiếu bởi bất kỳ ràng buộc hay View nào.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chỉ xóa dữ liệu bên trong bảng Department, giữ nguyên cấu trúc bảng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Các cột khóa ngoại ở bảng con tự động chuyển thành NULL rồi bảng Department bị xóa.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Với tùy chọn RESTRICT (mặc định của DROP TABLE), bảng chỉ được phép xóa nếu không bị tham chiếu trong bất kỳ ràng buộc hay khung nhìn (view) nào. Muốn xóa dây chuyền các ràng buộc/view phụ thuộc phải dùng CASCADE.",
+        "slideRef": "4A_SQL.pdf tr. 25–26",
+        "trapNote": "Phân biệt DROP TABLE (xóa cả cấu trúc lẫn dữ liệu) với DELETE FROM (chỉ xóa dữ liệu)."
+      }
+    },
+    {
+      "id": "4A-TH-10",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "ALTER Command",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "alter",
+        "ddl-vs-dml"
+      ],
+      "prompt": {
+        "text": "Lệnh ALTER TABLE dùng để chỉnh sửa giá trị dữ liệu (các dòng) bên trong bảng đã tồn tại, còn lệnh UPDATE dùng để thêm hoặc xóa cột của bảng.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai (bị đảo ngược). ALTER TABLE thuộc nhóm DDL dùng để thay đổi định nghĩa/cấu trúc bảng (thêm/xóa cột, sửa định nghĩa cột, thêm/xóa ràng buộc), còn UPDATE thuộc nhóm DML mới sửa dữ liệu các dòng.",
+        "slideRef": "4A_SQL.pdf tr. 27, 91",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-11",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "ALTER TABLE cú pháp xóa ràng buộc",
+      "category": "theory",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "alter",
+        "drop-constraint",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Điền đúng hai từ khóa còn thiếu vào chỗ trống để xóa ràng buộc có tên Empsuperfk khỏi bảng Employee:\nALTER TABLE Employee ______ ______ Empsuperfk CASCADE;",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "DROP CONSTRAINT",
+          "drop constraint"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Cú pháp xóa ràng buộc theo tên trên slide là: ALTER TABLE Employee DROP CONSTRAINT Empsuperfk CASCADE;",
+        "slideRef": "4A_SQL.pdf tr. 27",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-12",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Multiset vs Set và từ khóa DISTINCT",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "multiset",
+        "distinct",
+        "ra-trap"
+      ],
+      "prompt": {
+        "text": "Trong SQL, kết quả của một câu lệnh SELECT thông thường (không có từ khóa DISTINCT) luôn tự động loại bỏ các bộ dữ liệu trùng lặp giống như phép chiếu (PROJECT) trong đại số quan hệ.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai. Một bảng/kết quả truy vấn trong SQL là đa tập hợp (multiset/bag) nên có thể chứa các bộ trùng lặp. Muốn loại bỏ bản ghi trùng phải dùng từ khóa DISTINCT (hoặc ràng buộc PRIMARY KEY/UNIQUE trên bảng).",
+        "slideRef": "4A_SQL.pdf tr. 29, 34, 45",
+        "trapNote": "Đây là bẫy kinh điển của CO2013: SELECT không DISTINCT ≠ phép chiếu π."
+      }
+    },
+    {
+      "id": "4A-TH-13",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Set Operations (UNION, EXCEPT, INTERSECT)",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "set-operations",
+        "union",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những đặc điểm nào sau đây ĐÚNG về các phép toán tập hợp (UNION, EXCEPT, INTERSECT) trong SQL?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết quả của UNION, EXCEPT, INTERSECT mặc định là tập hợp (loại bỏ các bộ trùng lặp).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Các phép toán tập hợp chỉ áp dụng được cho những quan hệ tương thích hợp (union compatible relations).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Để giữ lại các bộ trùng lặp, có thể dùng UNION ALL, EXCEPT ALL, INTERSECT ALL.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "UNION cho phép hợp hai bảng có số lượng cột khác nhau miễn là tên bảng giống nhau.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Các ý (a), (b), (c) đúng hoàn toàn theo slide tr. 48. Ý (d) sai vì quan hệ tương thích hợp bắt buộc cùng số cột và cùng miền kiểu dữ liệu tương ứng.",
+        "slideRef": "4A_SQL.pdf tr. 48",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-14",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Unspecified WHERE-clause và Pattern Matching (LIKE)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "where",
+        "cartesian-product",
+        "like"
+      ],
+      "prompt": {
+        "text": "Phát biểu nào sau đây là ĐÚNG khi viết câu lệnh SELECT có nhiều bảng trong mệnh đề FROM hoặc dùng toán tử LIKE?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu mệnh đề FROM có 2 bảng nhưng không có mệnh đề WHERE, SQL sẽ trả về tích Đề-các (Cartesian product) của hai bảng đó.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Trong toán tử LIKE, dấu gạch dưới (_) đại diện cho 0 hoặc nhiều ký tự bất kỳ, còn dấu phần trăm (%) đại diện cho đúng 1 ký tự.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Nếu bỏ qua mệnh đề WHERE trên 1 bảng, truy vấn sẽ báo lỗi cú pháp.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Bí danh (alias) chỉ được phép dùng khi tự kết (self-join) cùng một bảng, không được dùng cho bảng khác nhau.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Khi FROM có nhiều hơn 1 bảng và không có điều kiện kết trong WHERE, kết quả là tích Đề-các (tr. 43). Ý (b) bị ngược ký hiệu (% là 0 hoặc nhiều ký tự, _ là đúng 1 ký tự); ý (c) sai vì thiếu WHERE tương đương WHERE TRUE; ý (d) sai vì alias dùng được ở mọi truy vấn.",
+        "slideRef": "4A_SQL.pdf tr. 40–43, 50",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-15",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "NULL và phép so sánh <> NULL",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "null-trap",
+        "3-valued-logic"
+      ],
+      "prompt": {
+        "text": "Cho lược đồ EMPLOYEE(SSN, FNAME, LNAME, SUPERSSN, DNO). Câu lệnh SQL sau trả về họ tên tất cả nhân viên có người giám sát trực tiếp:",
+        "code": {
+          "language": "sql",
+          "content": "SELECT FNAME, LNAME\nFROM   EMPLOYEE\nWHERE  SUPERSSN <> NULL;"
+        },
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai. Mọi phép so sánh với NULL dùng toán tử thông thường (=, <>, <, >) đều cho kết quả UNKNOWN (không phải TRUE), nên câu lệnh trả về tập rỗng. Để kiểm tra khác NULL bắt buộc phải viết WHERE SUPERSSN IS NOT NULL.",
+        "slideRef": "4A_SQL.pdf tr. 52 (và câu 4 Quiz-SQL CO2013)",
+        "trapNote": "Bẫy rất hay ra thi: tuyệt đối không dùng = NULL hay <> NULL trong WHERE."
+      }
+    },
+    {
+      "id": "4A-TH-16",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Bảng chân trị 3 giá trị (3-valued logic)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "3-valued-logic",
+        "null"
+      ],
+      "prompt": {
+        "text": "Theo bảng chân trị logic 3 giá trị (True, False, Unknown) trong SQL, kết quả của biểu thức (False AND Unknown) OR (True OR Unknown) là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "True",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "False",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Unknown",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "NULL (lỗi thực thi)",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Theo bảng chân trị 3 giá trị (tr. 52): (False AND Unknown) = False; (True OR Unknown) = True; cuối cùng (False OR True) = True.",
+        "slideRef": "4A_SQL.pdf tr. 52",
+        "trapNote": "Nhớ nhanh: False AND Unknown = False; True OR Unknown = True; NOT Unknown = Unknown."
+      }
+    },
+    {
+      "id": "4A-TH-17",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Bảng chân trị 3 giá trị (NOT Unknown)",
+      "category": "theory",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "3-valued-logic",
+        "null",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Trong logic 3 giá trị của SQL, kết quả của phép toán (NOT Unknown) AND True là gì? (Điền một từ tiếng Anh: True, False hoặc Unknown)",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "Unknown",
+          "UNKNOWN",
+          "U"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "NOT Unknown = Unknown, sau đó Unknown AND True = Unknown.",
+        "slideRef": "4A_SQL.pdf tr. 52",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-18",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Correlated Nested Queries và quy đổi đơn khối",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "nested-query",
+        "correlated",
+        "in"
+      ],
+      "prompt": {
+        "text": "Mọi câu truy vấn viết bằng các khối SELECT–FROM–WHERE lồng nhau sử dụng toán tử so sánh IN đều luôn có thể biểu diễn lại thành một câu truy vấn đơn khối (single block query).",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. Slide tr. 57 khẳng định nguyên tắc này và minh họa trực tiếp bằng cách viết lại truy vấn lồng tương quan Q14 thành truy vấn đơn khối Q14a.",
+        "slideRef": "4A_SQL.pdf tr. 57",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-19",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "EXISTS, NOT EXISTS và UNIQUE(Q)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "exists",
+        "unique",
+        "nested-query"
+      ],
+      "prompt": {
+        "text": "Phát biểu nào sau đây ĐÚNG về các hàm EXISTS(Q), NOT EXISTS(Q) và UNIQUE(Q) trong SQL?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "EXISTS(Q) trả về TRUE nếu kết quả Q rỗng, còn NOT EXISTS(Q) trả về TRUE nếu Q có ít nhất một bộ.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "UNIQUE(Q) trả về TRUE nếu không có các bộ dữ liệu trùng lặp trong kết quả của truy vấn Q.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "EXISTS không bao giờ được dùng cùng truy vấn lồng tương quan.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Toán tử IN chỉ so sánh được duy nhất 1 thuộc tính đơn, không so sánh được cặp thuộc tính như (PNO, Hours).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Theo slide tr. 60, UNIQUE(Q) trả về TRUE nếu không có bộ trùng lặp trong kết quả Q. Ý (a) bị ngược; ý (c) sai vì EXISTS thường đi kèm truy vấn lồng tương quan; ý (d) sai vì SQL hỗ trợ so sánh bộ giá trị như (PNO, Hours) IN (...) ở Q15 tr. 58.",
+        "slideRef": "4A_SQL.pdf tr. 58, 60",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-20",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Toán tử ANY, SOME, ALL và Enumerated Sets",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "any",
+        "some",
+        "all",
+        "enumerated-set",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những nhận định nào sau đây ĐÚNG về toán tử ANY/SOME, ALL và tập liệt kê tường minh trong mệnh đề WHERE?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Các toán tử =, >, >=, <, <= và <> đều có thể kết hợp với ANY (hoặc SOME) và ALL.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Điều kiện Salary > ALL (SELECT Salary FROM Employee WHERE DNO = 5) đúng khi lương lớn hơn lương của tất cả nhân viên phòng 5.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Toán tử IN có thể dùng với tập giá trị liệt kê tường minh như WHERE PNO IN (1, 2, 3).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "ANY và SOME có ngữ nghĩa hoàn toàn trái ngược nhau trong SQL.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Các ý (a), (b), (c) đúng theo slide tr. 59 và 63. Ý (d) sai vì ANY và SOME là hai từ khóa đồng nghĩa trong SQL.",
+        "slideRef": "4A_SQL.pdf tr. 59, 63",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-21",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "THETA JOIN vs EQUIJOIN và Aggregate Functions với NULL",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "hard",
+      "tags": [
+        "aggregate",
+        "null-trap",
+        "count"
+      ],
+      "prompt": {
+        "text": "Phát biểu sau đúng hay sai: \"Tất cả các hàm tổng hợp trong SQL (MIN, MAX, AVG, COUNT, SUM) chỉ hoạt động trên các giá trị khác NULL (non-NULL values).\"",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai. Khi áp dụng lên một cột cụ thể (COUNT(col), SUM(col), AVG(col), MIN(col), MAX(col)), giá trị NULL bị bỏ qua. Tuy nhiên COUNT(*) đếm toàn bộ số bộ (hàng) kể cả những hàng có chứa giá trị NULL ở một số cột.",
+        "slideRef": "4A_SQL.pdf tr. 73 (và câu 6 Quiz-SQL CO2013)",
+        "trapNote": "Bẫy kinh điển của đề CO2013: đừng quên ngoại lệ COUNT(*)!"
+      }
+    },
+    {
+      "id": "4A-TH-22",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "GROUP BY và HAVING",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "group-by",
+        "having",
+        "null",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Xét các phát biểu sau về GROUP BY và HAVING trong SQL, phát biểu nào là ĐÚNG?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Trong SQL chuẩn (và đề thi CO2013), mọi thuộc tính nằm trong mệnh đề GROUP BY bắt buộc phải xuất hiện trong mệnh đề SELECT.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Nếu có giá trị NULL trong thuộc tính gom nhóm của GROUP BY, tất cả các bộ có NULL đó sẽ bị loại bỏ hoàn toàn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Mệnh đề HAVING dùng để đặt điều kiện lọc trên từng nhóm sau khi gom nhóm, thay vì lọc trên từng bộ dữ liệu riêng lẻ như WHERE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không thể kết hợp điều kiện nối bảng (JOIN) trong cùng câu truy vấn có GROUP BY.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các phát biểu trên đều sai.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Ý (c) đúng (tr. 78). Ý (a) là bẫy cực kỳ nổi tiếng trong Quiz-SQL CO2013 (câu 3 đáp án là FALSE: cột trong GROUP BY không bắt buộc phải xuất hiện trong SELECT, dù chiều ngược lại thì cột không nằm trong hàm tổng hợp ở SELECT phải có trong GROUP BY). Ý (b) sai vì NULL tạo thành một nhóm riêng (tr. 74). Ý (d) sai vì JOIN hoàn toàn dùng được cùng GROUP BY (tr. 76).",
+        "slideRef": "4A_SQL.pdf tr. 74, 76, 78 (và câu 3 Quiz-SQL CO2013)",
+        "trapNote": "Lưu ý: slide tr. 74 viết hơi lỏng về thuộc tính GROUP BY trong SELECT, nhưng trong chuẩn SQL và đề quiz CO2013, SELECT COUNT(*) FROM Employee GROUP BY Dno hoàn toàn hợp lệ (không cần ghi Dno ở SELECT)."
+      }
+    },
+    {
+      "id": "4A-TH-23",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Các loại JOIN và mệnh đề SELECT",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "join",
+        "natural-join",
+        "outer-join",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi loại phép kết (JOIN) ở cột trái với đúng mô tả hành vi của nó ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "INNER JOIN",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "NATURAL JOIN",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "LEFT OUTER JOIN",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "FULL OUTER JOIN",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Không ghi điều kiện kết; tự động EQUIJOIN ngầm trên mọi cặp thuộc tính trùng tên",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Giữ lại mọi bộ của bảng bên trái; nếu không khớp bảng phải thì điền NULL",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Kiểu kết mặc định; chỉ giữ các bộ có cặp khớp ở cả hai bảng",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "Giữ lại mọi bộ của cả hai bảng trái và phải, điền NULL ở vị trí không khớp",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R1",
+        "L3": "R2",
+        "L4": "R4"
+      },
+      "explanation": {
+        "text": "Khớp trực tiếp định nghĩa 4 loại phép kết được trình bày trong slide tr. 66–68.",
+        "slideRef": "4A_SQL.pdf tr. 66–68",
+        "trapNote": "Nhớ thêm từ Quiz-SQL: THETA JOIN không đồng nghĩa với EQUIJOIN (EQUIJOIN chỉ là trường hợp riêng khi điều kiện kết dùng phép bằng =)."
+      }
+    },
+    {
+      "id": "4A-TH-24",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "DELETE Command không có WHERE",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "delete",
+        "drop-vs-delete"
+      ],
+      "prompt": {
+        "text": "Lệnh DELETE FROM Employee; (không có mệnh đề WHERE) sẽ xóa toàn bộ các bộ dữ liệu trong bảng Employee khiến bảng trở thành bảng rỗng, nhưng cấu trúc bảng vẫn tồn tại.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. Thiếu mệnh đề WHERE trong DELETE sẽ xóa toàn bộ dòng trong bảng để lại bảng rỗng; muốn xóa cả cấu trúc bảng phải dùng DROP TABLE.",
+        "slideRef": "4A_SQL.pdf tr. 89–90",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-25",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "INSERT Command và cưỡng chế ràng buộc DDL",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "insert",
+        "ddl-constraints"
+      ],
+      "prompt": {
+        "text": "Phát biểu nào sau đây là ĐÚNG về lệnh INSERT trong SQL?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi không liệt kê danh sách cột sau tên bảng, các giá trị trong VALUES có thể viết theo thứ tự tùy ý.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Chỉ những ràng buộc đã được đặc tả trong các lệnh DDL mới được DBMS tự động kiểm tra khi thực hiện cập nhật dữ liệu.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Mỗi lệnh INSERT chỉ có thể chèn tối đa một bộ dữ liệu duy nhất, không thể chèn từ kết quả câu SELECT.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Khi liệt kê tường minh tên cột trong INSERT, vẫn bắt buộc phải liệt kê cả những cột cho phép NULL.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Slide tr. 87 nhấn mạnh: chỉ các ràng buộc khai báo trong DDL mới được DBMS tự động cưỡng chế khi cập nhật. Ý (a) sai vì phải đúng thứ tự cột trong CREATE TABLE; ý (c) sai vì có thể chèn nhiều bộ bằng VALUES (...), (...) hoặc INSERT INTO ... SELECT ...; ý (d) sai vì cột cho phép NULL có thể bỏ qua.",
+        "slideRef": "4A_SQL.pdf tr. 84–88",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-26",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Phạm vi tác động của DELETE và UPDATE",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "delete",
+        "update",
+        "cascade",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những phát biểu nào sau đây ĐÚNG về hai lệnh DELETE và UPDATE?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi lệnh DELETE chỉ xóa các bộ từ một bảng tại một thời điểm, trừ khi có ràng buộc toàn vẹn tham chiếu khai báo CASCADE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Mỗi lệnh UPDATE sửa đổi giá trị thuộc tính của một hoặc nhiều bộ trong cùng một bảng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Cả DELETE và UPDATE đều có thể dùng truy vấn lồng (subquery) trong mệnh đề WHERE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Lệnh UPDATE bỏ qua việc kiểm tra toàn vẹn tham chiếu để tăng tốc độ cập nhật.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Các ý (a), (b), (c) đúng theo slide tr. 89–93. Ý (d) sai vì toàn vẹn tham chiếu luôn phải được đảm bảo khi thực thi UPDATE (tr. 91).",
+        "slideRef": "4A_SQL.pdf tr. 89–93",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-27",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Phân loại SQL Server Triggers",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "trigger",
+        "sql-server",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi loại Trigger trong SQL Server ở cột trái với đúng sự kiện kích hoạt của nó ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "DML Trigger",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "DDL Trigger",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "Logon Trigger",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Kích hoạt khi có sự kiện đăng nhập (LOGON) vào máy chủ CSDL",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Kích hoạt khi có lệnh CREATE, ALTER, DROP trên CSDL",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Kích hoạt khi có lệnh INSERT, UPDATE, DELETE trên bảng hoặc view",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R2",
+        "L3": "R1"
+      },
+      "explanation": {
+        "text": "SQL Server cung cấp ba loại trigger: DML trigger (INSERT/UPDATE/DELETE), DDL trigger (CREATE/ALTER/DROP) và Logon trigger (LOGON).",
+        "slideRef": "4A_SQL.pdf tr. 96–97",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-28",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Trigger Firing Order & Assertions",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "trigger-order",
+        "assertion",
+        "sql-server"
+      ],
+      "prompt": {
+        "text": "Thứ tự thực thi (Trigger Firing Order) đúng khi có một sự kiện DML tác động lên bảng trong SQL Server là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "1. AFTER trigger → 2. Kiểm tra Constraints → 3. INSTEAD OF trigger.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "1. Kiểm tra Constraints → 2. INSTEAD OF trigger → 3. AFTER trigger.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "1. INSTEAD OF trigger → 2. Kiểm tra Constraints trên bảng → 3. AFTER trigger.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "1. INSTEAD OF trigger → 2. AFTER trigger → 3. Kiểm tra Constraints.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Thứ tự chuẩn trên slide tr. 100 là: (1) INSTEAD OF trigger → (2) Constraints trên bảng → (3) AFTER trigger. Nếu bước 2 vi phạm ràng buộc, hành động của INSTEAD OF bị rollback và AFTER trigger không chạy.",
+        "slideRef": "4A_SQL.pdf tr. 100",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-29",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Views và khả năng cập nhật View",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "view",
+        "view-update",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những phát biểu nào sau đây ĐÚNG về khung nhìn (View) trong SQL?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "View là một bảng ảo dẫn xuất từ các bảng khác và hỗ trợ đầy đủ mọi thao tác truy vấn (SELECT).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Thao tác cập nhật trên một view định nghĩa từ một bảng đơn và không có hàm tổng hợp có thể ánh xạ xuống bảng cơ sở bên dưới.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Với view có chứa phép kết (JOIN), DBMS thường không thể xác định rõ cập nhật nào được dự định nên thường không cập nhật được.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Khi chạy DROP VIEW, toàn bộ các bảng cơ sở tạo nên view đó cũng bị xóa theo.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Các ý (a), (b), (c) đúng theo slide tr. 103–105. Ý (d) sai vì DROP VIEW chỉ xóa định nghĩa view ảo, không xóa bảng cơ sở.",
+        "slideRef": "4A_SQL.pdf tr. 103–105",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-30",
+      "chapter": "4A_SQL",
+      "section": "4. DCL: COMMIT, ROLLBACK, GRANT, REVOKE",
+      "topic": "Phân quyền theo thuộc tính (Attribute-specific privileges)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "dcl",
+        "grant",
+        "column-privilege",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Trong SQL chuẩn (như trình bày ở bài giảng 4A), cả bốn quyền SELECT, INSERT, UPDATE và DELETE đều có thể cấp trực tiếp trên từng thuộc tính (cột) cụ thể của một bảng.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai. Theo slide tr. 116, chỉ có quyền UPDATE và INSERT mới có thể chỉ định các thuộc tính cụ thể; các quyền khác (SELECT, DELETE) không áp dụng trực tiếp theo từng thuộc tính (muốn giới hạn cột khi SELECT phải tạo VIEW như Ví dụ 6 tr. 115).",
+        "slideRef": "4A_SQL.pdf tr. 115–116",
+        "trapNote": "Chi tiết nhỏ ở cuối slide rất hay bị hỏi ở câu Đúng/Sai!"
+      }
+    },
+    {
+      "id": "4A-TH-31",
+      "chapter": "4A_SQL",
+      "section": "4. DCL: COMMIT, ROLLBACK, GRANT, REVOKE",
+      "topic": "Ba đối tượng trung tâm của DCL và WITH GRANT OPTION",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "dcl",
+        "grant-option"
+      ],
+      "prompt": {
+        "text": "Khi chủ sở hữu A cấp quyền SELECT trên bảng R cho tài khoản B kèm mệnh đề WITH GRANT OPTION, điều đó có ý nghĩa gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B trở thành chủ sở hữu mới của bảng R và có quyền xóa tài khoản A.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "B không chỉ có quyền SELECT trên R mà còn được phép cấp tiếp (lan truyền) quyền SELECT đó trên R cho các tài khoản khác.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "B được tự động cấp luôn tất cả các quyền INSERT, UPDATE, DELETE trên R.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "A không còn khả năng dùng lệnh REVOKE để thu hồi quyền đã cấp cho B.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "WITH GRANT OPTION cho phép người nhận quyền B tiếp tục cấp (propagate) quyền đó trên quan hệ R cho các tài khoản khác; A vẫn có quyền thu hồi (và việc thu hồi sẽ lan truyền sang những người B đã cấp).",
+        "slideRef": "4A_SQL.pdf tr. 109, 113–114",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-TH-32",
+      "chapter": "4A_SQL",
+      "section": "4. DCL: COMMIT, ROLLBACK, GRANT, REVOKE",
+      "topic": "Cú pháp thu hồi quyền REVOKE",
+      "category": "theory",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "dcl",
+        "revoke",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Điền đúng hai từ khóa còn thiếu vào lệnh thu hồi quyền SELECT trên bảng EMPLOYEE từ người dùng A3:\n______ SELECT ON EMPLOYEE ______ A3;",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "REVOKE, FROM",
+          "REVOKE FROM",
+          "REVOKE / FROM"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Cú pháp chuẩn của lệnh thu hồi quyền là: REVOKE <privilege list> ON <database objects> FROM <user list>; (GRANT dùng TO, còn REVOKE dùng FROM).",
+        "slideRef": "4A_SQL.pdf tr. 108, 114",
+        "trapNote": "Đừng nhầm giới từ: GRANT ... TO <user>, còn REVOKE ... FROM <user>."
+      }
+    },
+    {
+      "id": "4A-EX-01",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Xử lý tham chiếu vòng (Circular Reference) trên COMPANY",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "ddl",
+        "circular-reference",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Quan sát lược đồ COMPANY trong hình. Vì EMPLOYEE.Dno tham chiếu DEPARTMENT.Dnumber và DEPARTMENT.Mgr_ssn lại tham chiếu ngược về EMPLOYEE.Ssn, cách làm nào sau đây tránh được lỗi tham chiếu vòng khi tạo hai bảng bằng SQL?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo EMPLOYEE trước (chưa khai báo khóa ngoại Dno), tạo DEPARTMENT có khóa ngoại Mgr_ssn, sau đó dùng ALTER TABLE EMPLOYEE ADD FOREIGN KEY (Dno) REFERENCES DEPARTMENT(Dnumber).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Tạo đồng thời cả hai bảng trong cùng một lệnh CREATE TABLE EMPLOYEE, DEPARTMENT (...).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Bỏ khóa chính của DEPARTMENT để không cần khai báo khóa ngoại.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Chèn toàn bộ dữ liệu vào bảng trước rồi mới chạy lệnh CREATE TABLE.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Để phá vỡ tham chiếu vòng, ta tạo bảng đầu tiên chưa gắn khóa ngoại trỏ sang bảng chưa tồn tại, tạo bảng thứ hai gắn khóa ngoại bình thường, rồi dùng ALTER TABLE bổ sung khóa ngoại còn lại cho bảng thứ nhất.",
+        "slideRef": "4A_SQL.pdf tr. 9, 20, 27, 119",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-02",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Tác động của ON DELETE SET NULL / SET DEFAULT / CASCADE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "foreign-key",
+        "on-delete",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Trên lược đồ COMPANY, giả sử bảng EMPLOYEE khai báo hai khóa ngoại:\n1) Super_ssn REFERENCES EMPLOYEE(Ssn) ON DELETE SET NULL\n2) Dno INT NOT NULL DEFAULT 1 REFERENCES DEPARTMENT(Dnumber) ON DELETE SET DEFAULT.\nĐiều gì xảy ra nếu ta xóa phòng ban có Dnumber = 4 (đang có 3 nhân viên thuộc phòng 4, và phòng 1 vẫn tồn tại)?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả 3 nhân viên phòng 4 đều bị xóa khỏi bảng EMPLOYEE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Cột Dno của 3 nhân viên phòng 4 tự động được đổi thành 1 (giá trị mặc định).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Cột Dno của 3 nhân viên phòng 4 tự động được đổi thành NULL.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Lệnh xóa phòng 4 bị từ chối vì còn nhân viên tham chiếu.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Vì khóa ngoại Dno khai báo ON DELETE SET DEFAULT và cột Dno có DEFAULT 1 (đồng thời phòng 1 tồn tại trong DEPARTMENT), khi xóa phòng 4 thì Dno của 3 nhân viên đó tự động chuyển về 1.",
+        "slideRef": "4A_SQL.pdf tr. 18, 23",
+        "trapNote": "Nếu phòng 1 không tồn tại trong DEPARTMENT, ON DELETE SET DEFAULT sẽ thất bại vì vi phạm khóa ngoại."
+      }
+    },
+    {
+      "id": "4A-EX-03",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Ràng buộc CHECK cấp bộ trên CSDL thực tế ECOMMERCE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "check",
+        "tuple-constraint",
+        "ecommerce-db"
+      ],
+      "prompt": {
+        "text": "Quan sát lược đồ CSDL Quản lý Bán hàng ECOMMERCE. Yêu cầu nghiệp vụ: \"Trong bảng Orders, ngày giao hàng (ShipDate) nếu không NULL phải lớn hơn hoặc bằng ngày đặt hàng (OrderDate)\". Ràng buộc nào sau đây khai báo ĐÚNG trong CREATE TABLE Orders?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "CHECK (ShipDate >= OrderDate)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "UNIQUE (ShipDate, OrderDate)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "FOREIGN KEY (ShipDate) REFERENCES Orders(OrderDate)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "PRIMARY KEY (OrderDate, ShipDate)",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "So sánh hai cột trên cùng một dòng (tuple-based constraint) dùng CHECK ở mức bảng: CHECK (ShipDate >= OrderDate). Theo logic 3 giá trị, khi ShipDate là NULL thì biểu thức cho UNKNOWN và CHECK vẫn cho phép đi qua (chỉ chặn khi FALSE).",
+        "slideRef": "4A_SQL.pdf tr. 24, 52, 119",
+        "trapNote": "Điểm tinh tế: CHECK chỉ từ chối khi điều kiện là FALSE; nếu ShipDate là NULL (chưa giao hàng), ShipDate >= OrderDate đánh giá thành UNKNOWN nên vẫn hợp lệ."
+      }
+    },
+    {
+      "id": "4A-EX-04",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Khóa chính phức hợp trên bảng OrderDetails (ECOMMERCE)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "primary-key",
+        "composite-key",
+        "ecommerce-db",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Quan sát bảng OrderDetails trên lược đồ ECOMMERCE. Viết mệnh đề khai báo khóa chính gồm hai thuộc tính OrderID và ProdID ở mức bảng (không cần đặt tên CONSTRAINT, không cần dấu phẩy/chấm phẩy cuối):",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "PRIMARY KEY (OrderID, ProdID)",
+          "PRIMARY KEY (OrderID,ProdID)",
+          "PRIMARY KEY(OrderID, ProdID)",
+          "PRIMARY KEY(OrderID,ProdID)"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Khóa chính gồm nhiều thuộc tính (multi-attribute key) phải khai báo ở mức bảng bằng cú pháp PRIMARY KEY (OrderID, ProdID).",
+        "slideRef": "4A_SQL.pdf tr. 17, 20–21",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-05",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Ràng buộc miền giá trị & thuộc tính trên Products (ECOMMERCE)",
+      "category": "exercise",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "constraints",
+        "check",
+        "default",
+        "ecommerce-db",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Trên bảng Products của lược đồ ECOMMERCE, những khai báo cột/ràng buộc nào sau đây HỢP LỆ theo cú pháp SQL trong bài giảng 4A?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Price DECIMAL(10,2) NOT NULL CHECK (Price > 0)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Stock INT NOT NULL DEFAULT 0 CHECK (Stock >= 0)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "CatID INT NOT NULL REFERENCES Categories(CatID) ON DELETE RESTRICT",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "ProdName VARCHAR(50) NOT NULL DEFAULT NULL",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Các khai báo (a), (b), (c) đều đúng cú pháp và hợp logic. Ý (d) mâu thuẫn vì vừa cấm NULL (NOT NULL) vừa đặt giá trị mặc định là NULL (DEFAULT NULL).",
+        "slideRef": "4A_SQL.pdf tr. 10, 16, 18",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-06",
+      "chapter": "4A_SQL",
+      "section": "2. DDL: CREATE, DROP, ALTER",
+      "topic": "Thứ tự tạo bảng không gây lỗi khóa ngoại trên ECOMMERCE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "create-table",
+        "foreign-key",
+        "ecommerce-db"
+      ],
+      "prompt": {
+        "text": "Quan sát các mũi tên khóa ngoại trên lược đồ ECOMMERCE. Thứ tự chạy lệnh CREATE TABLE nào sau đây thực thi THÀNH CÔNG ngay lần đầu mà không cần dùng ALTER TABLE bổ sung khóa ngoại?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "OrderDetails → Orders → Products → Categories → Customers",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Customers → Categories → Products → Orders → OrderDetails",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Orders → Customers → OrderDetails → Products → Categories",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Products → Categories → Customers → Orders → OrderDetails",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Bảng cha phải được tạo trước bảng con tham chiếu đến nó: Customers và Categories không có khóa ngoại (tạo trước), sau đó tạo Products (cần Categories) và Orders (cần Customers), cuối cùng tạo OrderDetails (cần cả Orders và Products).",
+        "slideRef": "4A_SQL.pdf tr. 9",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-07",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Chạy tay LEFT OUTER JOIN (chọn hình bảng kết quả)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "outer-join",
+        "trace-table",
+        "image-options"
+      ],
+      "prompt": {
+        "text": "Cho hai bảng mẫu T1 và T2 như hình vẽ. Hình bảng nào dưới đây là kết quả ĐÚNG của câu lệnh SQL sau?",
+        "code": {
+          "language": "sql",
+          "content": "SELECT *\nFROM   T1 LEFT OUTER JOIN T2 ON T1.B = T2.B;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/sample_tables_join.png",
+            "alt": "Hai bảng dữ liệu mẫu T1(A, B) và T2(B, C)",
+            "caption": "Hai bảng mẫu T1 và T2"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng kết quả A",
+          "code": null,
+          "image": {
+            "src": "assets/4A_SQL/join_ans_inner.png",
+            "alt": "Kết quả 2 dòng khớp (1,x,x,10) và (2,y,y,20)"
+          }
+        },
+        {
+          "id": "b",
+          "text": "Bảng kết quả B",
+          "code": null,
+          "image": {
+            "src": "assets/4A_SQL/join_ans_left.png",
+            "alt": "Kết quả 3 dòng giữ bảng trái T1, dòng (3,z,NULL,NULL)"
+          }
+        },
+        {
+          "id": "c",
+          "text": "Bảng kết quả C",
+          "code": null,
+          "image": {
+            "src": "assets/4A_SQL/join_ans_right.png",
+            "alt": "Kết quả 3 dòng giữ bảng phải T2, dòng (NULL,NULL,w,30)"
+          }
+        },
+        {
+          "id": "d",
+          "text": "Bảng kết quả D",
+          "code": null,
+          "image": {
+            "src": "assets/4A_SQL/join_ans_full.png",
+            "alt": "Kết quả 4 dòng giữ cả hai bảng T1 và T2"
+          }
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "LEFT OUTER JOIN giữ mọi dòng của bảng bên trái T1: (1,x) khớp (x,10), (2,y) khớp (y,20), còn (3,z) không có bộ khớp ở T2 nên được giữ lại và điền NULL ở các cột của T2.",
+        "slideRef": "4A_SQL.pdf tr. 67",
+        "trapNote": "Đáp án A là INNER JOIN, C là RIGHT OUTER JOIN và D là FULL OUTER JOIN."
+      }
+    },
+    {
+      "id": "4A-EX-08",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Chạy tay FULL OUTER JOIN (chọn hình bảng kết quả)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "outer-join",
+        "full-join",
+        "trace-table",
+        "image-options"
+      ],
+      "prompt": {
+        "text": "Cho hai bảng mẫu T1 và T2 như hình vẽ. Hình bảng nào dưới đây là kết quả ĐÚNG của câu lệnh FULL OUTER JOIN sau?",
+        "code": {
+          "language": "sql",
+          "content": "SELECT *\nFROM   T1 FULL OUTER JOIN T2 ON T1.B = T2.B;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/sample_tables_join.png",
+            "alt": "Hai bảng dữ liệu mẫu T1(A, B) và T2(B, C)",
+            "caption": "Hai bảng mẫu T1 và T2"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Bảng kết quả A",
+          "code": null,
+          "image": {
+            "src": "assets/4A_SQL/join_ans_left.png",
+            "alt": "Kết quả 3 dòng LEFT OUTER JOIN"
+          }
+        },
+        {
+          "id": "b",
+          "text": "Bảng kết quả B",
+          "code": null,
+          "image": {
+            "src": "assets/4A_SQL/join_ans_right.png",
+            "alt": "Kết quả 3 dòng RIGHT OUTER JOIN"
+          }
+        },
+        {
+          "id": "c",
+          "text": "Bảng kết quả C",
+          "code": null,
+          "image": {
+            "src": "assets/4A_SQL/join_ans_full.png",
+            "alt": "Kết quả 4 dòng FULL OUTER JOIN"
+          }
+        },
+        {
+          "id": "d",
+          "text": "Bảng kết quả D",
+          "code": null,
+          "image": {
+            "src": "assets/4A_SQL/join_ans_inner.png",
+            "alt": "Kết quả 2 dòng INNER JOIN"
+          }
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "FULL OUTER JOIN giữ lại cả 2 cặp khớp (x, y), dòng thừa (3, z) bên T1 (điền NULL bên T2) và dòng thừa (w, 30) bên T2 (điền NULL bên T1), tổng cộng 4 dòng.",
+        "slideRef": "4A_SQL.pdf tr. 68",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-09",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Tính số dòng Tích Đề-các (Unspecified WHERE)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "cartesian-product",
+        "trace-table",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Cho hai bảng mẫu T1 (3 dòng) và T2 (3 dòng) như hình vẽ. Câu lệnh sau trả về bao nhiêu dòng (nhập một số nguyên)?",
+        "code": {
+          "language": "sql",
+          "content": "SELECT *\nFROM   T1, T2;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/sample_tables_join.png",
+            "alt": "Hai bảng dữ liệu mẫu T1(A, B) và T2(B, C)",
+            "caption": "Hai bảng mẫu T1 và T2"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "9"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Không có mệnh đề WHERE nên SQL thực hiện tích Đề-các T1 × T2, số dòng kết quả là 3 × 3 = 9 dòng.",
+        "slideRef": "4A_SQL.pdf tr. 43",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-10",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "So sánh Self-Join INNER JOIN vs LEFT OUTER JOIN (Q3a vs Q3c)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "self-join",
+        "left-join",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Trên bảng mẫu EMPLOYEE (8 dòng, trong đó James có SuperSSN là NULL), so sánh số dòng kết quả của hai câu lệnh sau:\n(1) SELECT E.Fname, S.Fname FROM Employee E JOIN Employee S ON E.SuperSSN = S.SSN;\n(2) SELECT E.Fname, S.Fname FROM Employee E LEFT OUTER JOIN Employee S ON E.SuperSSN = S.SSN;",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/sample_employee_group.png",
+            "alt": "Bảng mẫu EMPLOYEE gồm 8 dòng dữ liệu có giá trị NULL ở SuperSSN",
+            "caption": "Bảng mẫu EMPLOYEE (8 dòng)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Câu (1) trả về 8 dòng, câu (2) trả về 8 dòng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Câu (1) trả về 7 dòng (loại James), câu (2) trả về 8 dòng (giữ James với S.Fname là NULL).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Câu (1) trả về 7 dòng, câu (2) trả về 7 dòng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Câu (1) trả về 1 dòng, câu (2) trả về 8 dòng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Trong 8 nhân viên, chỉ có James có SuperSSN = NULL nên không khớp với bất kỳ S.SSN nào. INNER JOIN (1) bỏ qua James nên còn 7 dòng, còn LEFT OUTER JOIN (2) giữ cả 8 nhân viên và điền NULL ở S.Fname của James.",
+        "slideRef": "4A_SQL.pdf tr. 69",
+        "trapNote": "Đây chính là câu hỏi \"Compare two queries???\" trên slide tr. 69."
+      }
+    },
+    {
+      "id": "4A-EX-11",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Tìm khách hàng chưa từng đặt đơn bằng LEFT OUTER JOIN (ECOMMERCE)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "left-join",
+        "is-null",
+        "ecommerce-db"
+      ],
+      "prompt": {
+        "text": "Trên CSDL ECOMMERCE, câu lệnh SQL nào sau đây trả về mã và họ tên (CustID, FullName) của những khách hàng CHƯA TỪNG đặt bất kỳ đơn hàng nào?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "SELECT C.CustID, C.FullName\nFROM   Customers C LEFT OUTER JOIN Orders O\n       ON C.CustID = O.CustID\nWHERE  O.OrderID IS NULL;"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "SELECT C.CustID, C.FullName\nFROM   Customers C INNER JOIN Orders O\n       ON C.CustID = O.CustID\nWHERE  O.OrderID IS NULL;"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "SELECT C.CustID, C.FullName\nFROM   Customers C LEFT OUTER JOIN Orders O\n       ON C.CustID = O.CustID\nWHERE  O.OrderID = NULL;"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": {
+            "language": "sql",
+            "content": "SELECT C.CustID, C.FullName\nFROM   Customers C RIGHT OUTER JOIN Orders O\n       ON C.CustID = O.CustID\nWHERE  O.OrderID IS NULL;"
+          },
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "LEFT OUTER JOIN giữ toàn bộ khách hàng ở bảng trái Customers; những khách chưa có đơn hàng sẽ nhận NULL ở O.OrderID, sau đó lọc bằng WHERE O.OrderID IS NULL. Ý (b) dùng INNER JOIN nên luôn rỗng; ý (c) sai vì dùng = NULL thay cho IS NULL; ý (d) dùng RIGHT JOIN nên giữ bảng Orders.",
+        "slideRef": "4A_SQL.pdf tr. 52, 67",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-12",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "So khớp chuỗi LIKE và phép toán số học trên ECOMMERCE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "like",
+        "arithmetic",
+        "ecommerce-db"
+      ],
+      "prompt": {
+        "text": "Trên CSDL ECOMMERCE, muốn lấy tên sản phẩm (ProdName) bắt đầu bằng chữ 'Pro', có giá sau khi giảm 15% được đặt tên cột là SalePrice, câu lệnh nào viết ĐÚNG?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "SELECT ProdName, 0.85 * Price AS SalePrice\nFROM   Products\nWHERE  ProdName LIKE 'Pro%';"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "SELECT ProdName, 0.85 * Price AS SalePrice\nFROM   Products\nWHERE  ProdName LIKE 'Pro_';"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "SELECT ProdName, 0.85 * Price AS SalePrice\nFROM   Products\nWHERE  ProdName = 'Pro%';"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": {
+            "language": "sql",
+            "content": "SELECT ProdName, 1.15 * Price AS SalePrice\nFROM   Products\nWHERE  ProdName LIKE '%Pro';"
+          },
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Mẫu 'Pro%' khớp mọi chuỗi bắt đầu bằng 'Pro', và giảm 15% nghĩa là nhân 0.85. Ý (b) chỉ khớp chuỗi đúng 4 ký tự; ý (c) dùng dấu = thay vì LIKE; ý (d) là tăng 15% và kết thúc bằng 'Pro'.",
+        "slideRef": "4A_SQL.pdf tr. 50–51",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-13",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Dịch ngược truy vấn EXISTS + >= ALL (phong cách BKEL CO2013)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "reverse-query",
+        "exists",
+        "all",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Cho câu lệnh SELECT trên cơ sở dữ liệu COMPANY sau đây. Kết quả trả về của câu lệnh là gì?",
+        "code": {
+          "language": "sql",
+          "content": "SELECT *\nFROM   Department D\nWHERE  EXISTS (SELECT *\n               FROM   Dept_Locations\n               WHERE  Dlocation = 'Houston' AND Dnumber = D.Dnumber)\n  AND  EXISTS (SELECT *\n               FROM   Employee\n               WHERE  Dno = D.Dnumber\n                 AND  Bdate >= ALL (SELECT Bdate FROM Employee));"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về chi tiết của những phòng ban ở Houston và có nhân viên lớn tuổi nhất công ty.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Trả về chi tiết của những phòng ban không ở Houston và có nhân viên lớn tuổi nhất công ty.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Trả về chi tiết của những phòng ban ở Houston và có nhân viên trẻ tuổi nhất công ty.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Trả về chi tiết của những phòng ban không ở Houston và có nhân viên trẻ tuổi nhất công ty.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các kết quả đã cho đều sai.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Điều kiện EXISTS thứ nhất chọn các phòng ban có địa điểm ở Houston. Điều kiện EXISTS thứ hai kiểm tra phòng đó có nhân viên với ngày sinh Bdate >= ALL (SELECT Bdate FROM Employee) -- ngày sinh lớn nhất chính là nhân viên trẻ tuổi nhất!",
+        "slideRef": "4A_SQL.pdf tr. 59–61 (và Câu 1 Online Test SQL CO2013)",
+        "trapNote": "Bẫy kinh điển: Bdate lớn nhất = sinh muộn nhất = TRẺ tuổi nhất (không phải lớn tuổi nhất)."
+      }
+    },
+    {
+      "id": "4A-EX-14",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Phép chia trong SQL với NOT EXISTS (COMPANY)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "division",
+        "not-exists",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Trên cơ sở dữ liệu COMPANY, câu lệnh SQL nào sau đây trả về chi tiết của những nhân viên làm việc trên TẤT CẢ các dự án do phòng số 4 điều khiển?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả các câu lệnh đã cho đều đúng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "SELECT * FROM Employee\nWHERE NOT EXISTS (\n  SELECT * FROM Project\n  WHERE Dnum = 4\n    AND Pnumber NOT IN (SELECT Pno FROM Works_on WHERE Essn = Ssn)\n);"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "SELECT * FROM Employee\nWHERE EXISTS (\n  SELECT * FROM Project\n  WHERE Dnum = 4\n    AND Pnumber IN (SELECT Pno FROM Works_on WHERE Essn = Ssn)\n);"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": {
+            "language": "sql",
+            "content": "SELECT * FROM Employee\nWHERE NOT EXISTS (\n  SELECT * FROM Works_on\n  WHERE Essn = Ssn\n    AND Pno NOT IN (SELECT Pnumber FROM Project WHERE Dnum = 4)\n);"
+          },
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các câu lệnh đã cho đều sai.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Phép chia \"làm TẤT CẢ dự án phòng 4\" được diễn đạt phủ định kép: \"KHÔNG TỒN TẠI (NOT EXISTS) dự án nào của phòng 4 mà nhân viên đó KHÔNG tham gia (Pnumber NOT IN ...)\" → chính là phương án B. Phương án C chỉ tìm nhân viên làm ít nhất 1 dự án phòng 4; phương án D tìm nhân viên không làm dự án nào ngoài phòng 4.",
+        "slideRef": "4A_SQL.pdf tr. 60–62 (và Câu 8 Online Test SQL CO2013)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-15",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Phép chia trong SQL trên CSDL thực tế ECOMMERCE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "division",
+        "not-exists",
+        "ecommerce-db"
+      ],
+      "prompt": {
+        "text": "Trên CSDL ECOMMERCE, câu lệnh SQL nào tìm họ tên (FullName) các khách hàng đã mua TẤT CẢ các sản phẩm thuộc danh mục có CatID = 2?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "SELECT C.FullName\nFROM   Customers C\nWHERE  NOT EXISTS (\n  SELECT * FROM Products P\n  WHERE  P.CatID = 2\n    AND  NOT EXISTS (\n      SELECT * FROM Orders O, OrderDetails OD\n      WHERE  O.OrderID = OD.OrderID\n        AND  O.CustID = C.CustID\n        AND  OD.ProdID = P.ProdID\n    )\n);"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "SELECT C.FullName\nFROM   Customers C, Orders O, OrderDetails OD, Products P\nWHERE  C.CustID = O.CustID AND O.OrderID = OD.OrderID\n  AND  OD.ProdID = P.ProdID AND P.CatID = 2;"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "SELECT C.FullName\nFROM   Customers C\nWHERE  EXISTS (\n  SELECT * FROM Products P\n  WHERE  P.CatID = 2\n);"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các câu lệnh đã cho đều sai.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Phương án A sử dụng mẫu NOT EXISTS lồng NOT EXISTS chuẩn cho phép chia: không tồn tại sản phẩm P nào thuộc danh mục 2 mà khách hàng C chưa từng mua trong bất kỳ đơn hàng nào của mình.",
+        "slideRef": "4A_SQL.pdf tr. 60–62",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-16",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Chạy tay COUNT(*), COUNT(SuperSSN) và COUNT(DISTINCT SuperSSN) có NULL",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "count",
+        "distinct",
+        "null-trap",
+        "trace-table"
+      ],
+      "prompt": {
+        "text": "Cho bảng mẫu EMPLOYEE (8 dòng) như hình vẽ. Kết quả của câu lệnh sau trả về bộ 3 số nào theo đúng thứ tự?",
+        "code": {
+          "language": "sql",
+          "content": "SELECT COUNT(*), COUNT(SuperSSN), COUNT(DISTINCT SuperSSN)\nFROM   Employee;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/sample_employee_group.png",
+            "alt": "Bảng mẫu EMPLOYEE gồm 8 dòng dữ liệu có giá trị NULL ở SuperSSN",
+            "caption": "Bảng mẫu EMPLOYEE (8 dòng)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "8, 8, 4",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "8, 7, 3",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "7, 7, 3",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "8, 7, 4",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "COUNT(*) đếm đủ 8 dòng (kể cả dòng James có SuperSSN = NULL). COUNT(SuperSSN) bỏ qua 1 giá trị NULL nên bằng 7. COUNT(DISTINCT SuperSSN) đếm số giá trị khác NULL phân biệt là {333445555, 888665555, 987654321} → bằng 3 (đây cũng là số người tham gia giám sát người khác, giống Câu 2 Online Test CO2013).",
+        "slideRef": "4A_SQL.pdf tr. 73 (và Câu 2 Online Test SQL CO2013)",
+        "trapNote": "Đừng đếm NULL vào COUNT(DISTINCT SuperSSN)!"
+      }
+    },
+    {
+      "id": "4A-EX-17",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Chạy tay GROUP BY + HAVING trên bảng mẫu EMPLOYEE (8 dòng)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "group-by",
+        "having",
+        "trace-table",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Dựa vào bảng mẫu EMPLOYEE (8 dòng) trong hình, câu lệnh sau trả về bao nhiêu dòng (nhập một số nguyên)?",
+        "code": {
+          "language": "sql",
+          "content": "SELECT   Dno, AVG(Salary)\nFROM     Employee\nGROUP BY Dno\nHAVING   COUNT(*) >= 3 AND AVG(Salary) > 32000;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/sample_employee_group.png",
+            "alt": "Bảng mẫu EMPLOYEE gồm 8 dòng dữ liệu có giá trị NULL ở SuperSSN",
+            "caption": "Bảng mẫu EMPLOYEE (8 dòng)"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "1"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Ta tính từng nhóm Dno: Dno=5 có 4 người, AVG=(30000+40000+38000+25000)/4 = 33250 (thỏa cả hai điều kiện); Dno=4 có 3 người, AVG=(25000+43000+25000)/3 = 31000 (không thỏa > 32000); Dno=1 có 1 người, AVG=55000 (không thỏa COUNT(*) >= 3). Do đó chỉ trả về duy nhất 1 dòng (Dno=5).",
+        "slideRef": "4A_SQL.pdf tr. 76–79",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-18",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "GROUP BY + HAVING tính tổng doanh thu trên ECOMMERCE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "group-by",
+        "having",
+        "ecommerce-db"
+      ],
+      "prompt": {
+        "text": "Trên CSDL ECOMMERCE, muốn liệt kê mã đơn hàng (OrderID) và tổng tiền của mỗi đơn hàng thuộc trạng thái 'Completed' có tổng tiền lớn hơn 5000000, câu lệnh nào sau đây ĐÚNG?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "SELECT   O.OrderID, SUM(OD.Quantity * OD.UnitPrice) AS Total\nFROM     Orders O JOIN OrderDetails OD ON O.OrderID = OD.OrderID\nWHERE    O.Status = 'Completed'\nGROUP BY O.OrderID\nHAVING   SUM(OD.Quantity * OD.UnitPrice) > 5000000;"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "SELECT   O.OrderID, SUM(OD.Quantity * OD.UnitPrice) AS Total\nFROM     Orders O JOIN OrderDetails OD ON O.OrderID = OD.OrderID\nWHERE    O.Status = 'Completed'\n  AND    SUM(OD.Quantity * OD.UnitPrice) > 5000000\nGROUP BY O.OrderID;"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "SELECT   O.OrderID, SUM(OD.Quantity * OD.UnitPrice) AS Total\nFROM     Orders O JOIN OrderDetails OD ON O.OrderID = OD.OrderID\nGROUP BY O.OrderID\nHAVING   O.Status = 'Completed';"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các câu lệnh đã cho đều đúng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Phương án A lọc dòng theo Status = 'Completed' trong WHERE trước khi gom nhóm theo OrderID, rồi lọc tổng tiền của từng nhóm trong HAVING. Phương án B sai vì đặt hàm tổng hợp SUM(...) trong WHERE; phương án C thiếu điều kiện tổng tiền và đưa O.Status không nằm trong GROUP BY vào HAVING.",
+        "slideRef": "4A_SQL.pdf tr. 76–79",
+        "trapNote": "Tuyệt đối không đặt hàm tổng hợp (SUM, COUNT, AVG, MAX, MIN) trực tiếp trong WHERE."
+      }
+    },
+    {
+      "id": "4A-EX-19",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Dịch ngược truy vấn có Subquery trong FROM và HAVING",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "reverse-query",
+        "having",
+        "subquery",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Cho câu lệnh SELECT trên cơ sở dữ liệu COMPANY sau đây. Kết quả trả về của câu lệnh là gì?",
+        "code": {
+          "language": "sql",
+          "content": "SELECT   Pnumber, SUM(Hours)\nFROM     Project JOIN Works_on ON Pnumber = Pno\nGROUP BY Pnumber\nHAVING   SUM(Hours) > (\n           SELECT 1.1 * AVG(hr)\n           FROM   (SELECT SUM(Hours) AS hr\n                   FROM   Works_on\n                   GROUP BY Pno) temp\n         );"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Trả về mã dự án và tổng số giờ làm việc của những dự án có tổng số giờ làm việc lớn hơn mức trung bình tổng số giờ của mỗi dự án ít nhất 10% (nhiều hơn 1.1 lần mức trung bình tổng giờ mỗi dự án).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Trả về mã dự án và số lượng nhân viên của các dự án có tổng số giờ lớn hơn 1.1 giờ.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Trả về tất cả dự án và tăng tổng số giờ làm việc của chúng lên 10%.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Câu lệnh báo lỗi cú pháp vì không thể đặt truy vấn con trong mệnh đề HAVING.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Truy vấn con trong cùng tính tổng số giờ hr của từng dự án (GROUP BY Pno). Truy vấn con giữa tính 1.1 * AVG(hr) (110% mức trung bình tổng giờ mỗi dự án). Truy vấn ngoài lọc các dự án có tổng giờ SUM(Hours) vượt ngưỡng đó.",
+        "slideRef": "4A_SQL.pdf tr. 78–79 (và Câu 6 Online Test SQL CO2013)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-20",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Quy đổi SQL <-> Đại số quan hệ (bẫy SELECT không DISTINCT ≠ π)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "sql-to-ra",
+        "distinct-trap",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Cho biểu thức đại số quan hệ trên CSDL COMPANY:\nπ_{Super_ssn}(σ_{Salary > 25000 AND Dname = 'Research' AND Dno = Dnumber}(Employee × Department))\nCâu lệnh SELECT nào sau đây KHÔNG tương đương với biểu thức này?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Không có câu lệnh nào không tương đương với biểu thức đã cho.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "SELECT   Super_ssn\nFROM     Employee, Department\nWHERE    Salary > 25000 AND Dname = 'Research' AND Dno = Dnumber\nGROUP BY Super_ssn;"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "SELECT DISTINCT Super_ssn\nFROM   Employee, Department\nWHERE  Salary > 25000 AND Dname = 'Research' AND Dno = Dnumber;"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": {
+            "language": "sql",
+            "content": "SELECT DISTINCT Super_ssn\nFROM   Employee JOIN Department ON Dno = Dnumber\nWHERE  Salary > 25000 AND Dname = 'Research';"
+          },
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Phương án E",
+          "code": {
+            "language": "sql",
+            "content": "SELECT Super_ssn\nFROM   Employee, Department\nWHERE  Salary > 25000 AND Dname = 'Research' AND Dno = Dnumber;"
+          },
+          "image": null
+        }
+      ],
+      "answer": "e",
+      "explanation": {
+        "text": "Phép chiếu π trong đại số quan hệ trả về tập hợp (không trùng lặp). Các phương án B (GROUP BY Super_ssn), C và D (SELECT DISTINCT Super_ssn) đều loại trùng nên tương đương. Riêng phương án E dùng SELECT không có DISTINCT nên giữ các giá trị Super_ssn trùng nhau → KHÔNG tương đương.",
+        "slideRef": "4A_SQL.pdf tr. 29, 34, 45 (và Câu 15 Online Test SQL CO2013)",
+        "trapNote": "Nhớ cả hai cách loại trùng trong SQL tương đương π: dùng DISTINCT hoặc GROUP BY."
+      }
+    },
+    {
+      "id": "4A-EX-21",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Quy đổi SQL <-> Đại số quan hệ (π, σ, ⋈)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "sql-to-ra",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Cho biểu thức đại số quan hệ trên CSDL COMPANY: π_{Dno}(σ_{Salary > 25000}(Employee)). Câu lệnh SELECT nào sau đây tương đương với biểu thức này?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "SELECT DISTINCT Dno\nFROM   Employee\nWHERE  Salary > 25000;"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "SELECT DISTINCT (Dno)\nFROM   Employee\nWHERE  Salary > 25000;"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "SELECT   Dno\nFROM     Employee\nWHERE    Salary > 25000\nGROUP BY Dno;"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các câu lệnh đều không tương đương với biểu thức đã cho.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các câu lệnh A, B, C đều tương đương với biểu thức đã cho.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "e",
+      "explanation": {
+        "text": "Cả A (DISTINCT Dno), B (DISTINCT (Dno) -- dấu ngoặc quanh tên cột hợp lệ sau DISTINCT) và C (GROUP BY Dno) đều lọc Salary > 25000 và trả về tập các giá trị Dno không trùng lặp.",
+        "slideRef": "4A_SQL.pdf tr. 34, 45, 74 (và Câu 11 Online Test SQL CO2013)",
+        "trapNote": "Phân biệt: SELECT DISTINCT (Dno) hợp lệ, nhưng SELECT (DISTINCT Dno) lại SAI cú pháp!"
+      }
+    },
+    {
+      "id": "4A-EX-22",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Bắt lỗi thực thi INSERT trên COMPANY (phong cách BKEL CO2013)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "error-detection",
+        "insert",
+        "constraints",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Cho CSDL COMPANY (với phòng ban hiện có Dnumber = 1, 4, 5; cột Dno là NOT NULL; Super_ssn là khóa ngoại tự tham chiếu Ssn). Câu lệnh INSERT nào sau đây KHÔNG THỂ được thực thi?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "INSERT INTO Employee (Ssn, Fname, Lname, Dno, Super_ssn)\nVALUES ('222444888', 'John', 'Carter', 1, 'NULL');"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Tất cả các câu lệnh A, C, D, F đều có thể được thực thi.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "INSERT INTO Employee (Ssn, Fname, Lname, Dno)\nVALUES ('222444888', 'John', 'Carter', 10);"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": {
+            "language": "sql",
+            "content": "INSERT INTO Employee (Ssn, Fname, Lname, Dno, Super_ssn)\nVALUES ('222444888', 'John', 'Carter', NULL, '123456789');"
+          },
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các câu lệnh A, C, D, F đều KHÔNG THỂ được thực thi.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "f",
+          "text": "Phương án F",
+          "code": {
+            "language": "sql",
+            "content": "INSERT INTO Employee\nVALUES ('222444888', 'John', 'Carter', 1);"
+          },
+          "image": null
+        }
+      ],
+      "answer": "e",
+      "explanation": {
+        "text": "Cả 4 lệnh đều lỗi: (A) ghi chuỗi 'NULL' thay vì từ khóa NULL nên vi phạm khóa ngoại Super_ssn (không có nhân viên nào có Ssn='NULL'); (C) Dno=10 không tồn tại trong DEPARTMENT (vi phạm FK); (D) Dno=NULL vi phạm NOT NULL; (F) không ghi danh sách cột nhưng chỉ cung cấp 4 giá trị trong khi bảng Employee có 10 cột.",
+        "slideRef": "4A_SQL.pdf tr. 20, 84–87 (và Câu 3 Online Test SQL CO2013)",
+        "trapNote": "Chú ý cực kỹ chuỗi 'NULL' (có dấu nháy đơn) khác hoàn toàn giá trị NULL!"
+      }
+    },
+    {
+      "id": "4A-EX-23",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Bắt lỗi thực thi SELECT trên COMPANY (phong cách BKEL CO2013)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "error-detection",
+        "select",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Trong số các câu lệnh SELECT trên CSDL COMPANY (biết có nhiều hơn 1 phòng ban đặt địa điểm tại 'Houston', và tên cột trên lược đồ là Super_ssn), câu lệnh nào KHÔNG THỂ được thực thi?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả các câu lệnh B, C, D, F đều có thể được thực thi.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "SELECT * FROM Employee\nWHERE Dno = (SELECT Dnumber FROM Dept_Locations WHERE Dlocation = 'Houston');"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "SELECT DISTINCT Dno FROM Employee WHERE Superssn IS NULL;"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": {
+            "language": "sql",
+            "content": "SELECT (DISTINCT Dno) FROM Employee WHERE Bdate > '1990-01-01';"
+          },
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các câu lệnh B, C, D, F đều KHÔNG THỂ được thực thi.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "f",
+          "text": "Phương án F",
+          "code": {
+            "language": "sql",
+            "content": "SELECT Dno FROM Employee WHERE MAX(Salary) > 30000;"
+          },
+          "image": null
+        }
+      ],
+      "answer": "e",
+      "explanation": {
+        "text": "Cả 4 lệnh đều không thực thi được: (B) toán tử = so sánh với subquery trả về nhiều hơn 1 giá trị (phải dùng IN); (C) sai tên cột Superssn so với Super_ssn trong lược đồ; (D) đặt DISTINCT bên trong dấu ngoặc (DISTINCT Dno) là sai cú pháp; (F) đặt hàm tổng hợp MAX(Salary) trực tiếp trong WHERE là sai cú pháp.",
+        "slideRef": "4A_SQL.pdf tr. 45, 54, 78 (và Câu 4 Online Test SQL CO2013)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-24",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Bắt lỗi thực thi UPDATE gây trùng khóa chính trên COMPANY",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "error-detection",
+        "update",
+        "primary-key",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Cho CSDL COMPANY (biết có 2 phòng ban là phòng 4 và phòng 5 đều quản lý từ 2 dự án trở lên). Câu lệnh UPDATE sau đây có được thực thi thành công không? Vì sao?",
+        "code": {
+          "language": "sql",
+          "content": "UPDATE Department\nSET    Dname = 'Sales', Dnumber = 10,\n       Mgr_ssn = '123456789', Mgr_start_date = '2000-01-01'\nWHERE  Dnumber IN (SELECT   Dnum\n                   FROM     Project\n                   GROUP BY Dnum\n                   HAVING   COUNT(*) >= 2);"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Có, vì câu lệnh đúng cú pháp và có 1 hàng trong Department được cập nhật.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Không, vì câu lệnh đúng cú pháp nhưng có nhiều hơn 1 hàng trong Department bị cập nhật về cùng một giá trị khóa chính Dnumber = 10 (và cùng Dname = 'Sales').",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Không, vì mệnh đề SET không được phép cập nhật nhiều hơn 2 cột cùng lúc.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Có, vì mệnh đề WHERE trả về tập rỗng nên không có hàng nào bị cập nhật.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Truy vấn con trả về ít nhất 2 phòng ban (phòng 4 và phòng 5). Khi UPDATE gán đồng thời Dnumber = 10 (PK) và Dname = 'Sales' (UNIQUE) cho nhiều hơn 1 dòng sẽ lập tức vi phạm ràng buộc khóa chính và khóa duy nhất.",
+        "slideRef": "4A_SQL.pdf tr. 17, 91 (và Câu 9 Online Test SQL CO2013)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-25",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Bắt lỗi thực thi UPDATE cú pháp sai (phong cách BKEL CO2013)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "error-detection",
+        "update",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Trên CSDL COMPANY (biết phòng ban hiện có Dnumber = 1, 4, 5), câu lệnh UPDATE nào sau đây được thực thi THÀNH CÔNG?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "UPDATE Employee\nSET    Salary IN (NULL, 50000)\nWHERE  Salary < (SELECT AVG(Salary) FROM Employee);"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "UPDATE Employee\nSET    Salary DEFAULT\nWHERE  Dno = (SELECT Dnumber FROM Department WHERE Dname = 'Research');"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Tất cả các câu lệnh A, B, E, F đều KHÔNG ĐƯỢC thực thi thành công.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các câu lệnh A, B, E, F đều được thực thi thành công.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Phương án E",
+          "code": {
+            "language": "sql",
+            "content": "UPDATE Employee\nSET    Dno = 10\nWHERE  Dno IN (SELECT Dnumber FROM Department WHERE Mgr_ssn = '987654321');"
+          },
+          "image": null
+        },
+        {
+          "id": "f",
+          "text": "Phương án F",
+          "code": {
+            "language": "sql",
+            "content": "UPDATE Employee E\nSET    Salary = (SELECT AVERAGE(Salary) FROM Employee WHERE Dno = E.Dno)\nWHERE  Salary IS NULL;"
+          },
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Cả 4 lệnh đều lỗi: (A) SET phải dùng dấu =, không dùng IN; (B) thiếu dấu = (phải là SET Salary = DEFAULT); (E) gán Dno = 10 không tồn tại trong DEPARTMENT (vi phạm khóa ngoại); (F) SQL dùng hàm AVG(), không có hàm AVERAGE().",
+        "slideRef": "4A_SQL.pdf tr. 72, 91 (và Câu 13 Online Test SQL CO2013)",
+        "trapNote": "Chú ý bẫy tên hàm: AVG() chứ không phải AVERAGE()!"
+      }
+    },
+    {
+      "id": "4A-EX-26",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Bắt lỗi DELETE vi phạm khóa ngoại trên ECOMMERCE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "error-detection",
+        "delete",
+        "foreign-key",
+        "ecommerce-db"
+      ],
+      "prompt": {
+        "text": "Trên CSDL ECOMMERCE, giả sử mọi khóa ngoại đều dùng tùy chọn mặc định RESTRICT. Trong bảng Categories có CatID = 1 đang có 5 sản phẩm trong Products, và CatID = 9 chưa có sản phẩm nào. Câu lệnh DELETE nào sau đây thực thi THÀNH CÔNG?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "DELETE FROM Categories WHERE CatID = 1;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "DELETE FROM Categories;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "DELETE FROM Categories WHERE CatID = 9;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "DELETE Categories WHERE CatID = 9; (theo SQL chuẩn bắt buộc có FROM)",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "CatID = 9 không bị bất kỳ dòng nào trong Products tham chiếu nên lệnh (c) xóa thành công. Lệnh (a) và (b) bị chặn do CatID = 1 đang được Products tham chiếu (RESTRICT). Lệnh (d) thiếu từ khóa FROM theo cú pháp SQL chuẩn trên slide tr. 89.",
+        "slideRef": "4A_SQL.pdf tr. 18, 89",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-27",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Đọc hiểu Trigger Check_Dnumber (SQL Server)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "trigger",
+        "inserted",
+        "rollback",
+        "sql-server"
+      ],
+      "prompt": {
+        "text": "Cho trigger Check_Dnumber trên bảng Department (như trong slide tr. 102). Điều gì xảy ra khi người dùng chạy lệnh: INSERT INTO Department (Dname, Dnumber, Mgr_ssn) VALUES ('IT', 25, '888665555');",
+        "code": {
+          "language": "sql",
+          "content": "CREATE OR ALTER TRIGGER Check_Dnumber\nON Department FOR INSERT, UPDATE\nAS\nBEGIN\n  DECLARE @dnum INT;\n  SELECT @dnum = DNumber FROM INSERTED;\n  IF (@dnum > 20 OR @dnum < 0)\n  BEGIN\n    RAISERROR ('Invalid Dnumber !', 16, 1);\n    ROLLBACK;\n  END;\nEND;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/trigger_flow.png",
+            "alt": "Sơ đồ thứ tự thực thi Trigger và hai bảng ảo INSERTED, DELETED trong SQL Server",
+            "caption": "Thứ tự kích hoạt Trigger & Bảng ảo INSERTED/DELETED"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Dòng ('IT', 25, '888665555') được chèn thành công vì trigger chỉ chạy cho DELETE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Trigger đọc @dnum = 25 từ bảng ảo INSERTED, thỏa điều kiện @dnum > 20 nên phát thông báo lỗi 'Invalid Dnumber !' và ROLLBACK hủy thao tác chèn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Trigger tự động sửa Dnumber từ 25 về 20 rồi lưu vào bảng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Trigger đọc @dnum từ bảng ảo DELETED nên @dnum bằng NULL và cho phép chèn.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Khi INSERT, bảng ảo INSERTED chứa dòng vừa chèn có DNumber = 25. Điều kiện (@dnum > 20 OR @dnum < 0) đúng nên trigger gọi RAISERROR và ROLLBACK toàn bộ giao tác chèn.",
+        "slideRef": "4A_SQL.pdf tr. 101–102",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-28",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Nội dung bảng ảo INSERTED và DELETED khi UPDATE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "trigger",
+        "inserted",
+        "deleted",
+        "sql-server"
+      ],
+      "prompt": {
+        "text": "Quan sát sơ đồ bảng ảo Trigger trong hình. Khi thực thi lệnh: UPDATE Products SET Price = 1200 WHERE ProdID = 5; (biết giá cũ của sản phẩm 5 là 1000), bên trong trigger UPDATE thì bảng ảo INSERTED và DELETED chứa giá trị Price lần lượt là bao nhiêu?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/trigger_flow.png",
+            "alt": "Sơ đồ thứ tự thực thi Trigger và hai bảng ảo INSERTED, DELETED trong SQL Server",
+            "caption": "Thứ tự kích hoạt Trigger & Bảng ảo INSERTED/DELETED"
+          },
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "INSERTED có Price = 1200; DELETED có Price = 1000.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "INSERTED có Price = 1000; DELETED có Price = 1200.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "INSERTED có Price = 1200; DELETED rỗng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "INSERTED rỗng; DELETED có Price = 1000.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Trong SQL Server, khi xảy ra sự kiện UPDATE, bảng ảo INSERTED lưu dòng với giá trị MỚI (1200) và bảng ảo DELETED lưu dòng với giá trị CŨ trước khi sửa (1000).",
+        "slideRef": "4A_SQL.pdf tr. 101",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-29",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Hành vi khi vi phạm ràng buộc giữa INSTEAD OF và AFTER Trigger",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "trigger-order",
+        "rollback",
+        "sql-server"
+      ],
+      "prompt": {
+        "text": "Quan sát sơ đồ Trigger Firing Order trong hình. Nếu bảng có cả INSTEAD OF trigger, ràng buộc CHECK và AFTER trigger, khi bước kiểm tra ràng buộc CHECK bị vi phạm thì hành động của INSTEAD OF trigger sẽ bị hoàn tác (rolled back) và AFTER trigger sẽ KHÔNG được kích hoạt.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/trigger_flow.png",
+            "alt": "Sơ đồ thứ tự thực thi Trigger và hai bảng ảo INSERTED, DELETED trong SQL Server",
+            "caption": "Thứ tự kích hoạt Trigger & Bảng ảo INSERTED/DELETED"
+          }
+        ]
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng hoàn toàn theo slide tr. 100: \"If the constraints are violated, the INSTEAD OF trigger actions are rolled back and the AFTER trigger isn't fired.\"",
+        "slideRef": "4A_SQL.pdf tr. 100",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-30",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Trigger tự động trừ tồn kho trên CSDL thực tế ECOMMERCE",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "trigger",
+        "inserted",
+        "ecommerce-db",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Trên CSDL ECOMMERCE, ta viết AFTER INSERT trigger trên bảng OrderDetails để tự động giảm tồn kho (Stock) của bảng Products khi có dòng chi tiết đơn hàng mới được chèn. Điền tên bảng ảo còn thiếu vào chỗ trống:\nUPDATE P SET P.Stock = P.Stock - I.Quantity\nFROM Products P JOIN ______ I ON P.ProdID = I.ProdID;",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          },
+          {
+            "src": "assets/4A_SQL/trigger_flow.png",
+            "alt": "Sơ đồ thứ tự thực thi Trigger và hai bảng ảo INSERTED, DELETED trong SQL Server",
+            "caption": "Thứ tự kích hoạt Trigger & Bảng ảo INSERTED/DELETED"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "INSERTED",
+          "inserted"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Với sự kiện INSERT, các dòng mới vừa được chèn vào OrderDetails nằm trong bảng ảo INSERTED (còn DELETED thì rỗng).",
+        "slideRef": "4A_SQL.pdf tr. 98, 101",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-31",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Xác định View nào có thể cập nhật được trên COMPANY và ECOMMERCE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "view",
+        "view-update",
+        "company-db",
+        "ecommerce-db"
+      ],
+      "prompt": {
+        "text": "Theo quy tắc cập nhật View trong bài giảng 4A (tr. 105), trong các View dưới đây, View nào CÓ THỂ ánh xạ trực tiếp thao tác UPDATE xuống bảng cơ sở?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "View V1",
+          "code": {
+            "language": "sql",
+            "content": "CREATE VIEW V1 AS\nSELECT ProdID, ProdName, Price\nFROM   Products\nWHERE  CatID = 1;"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "View V2",
+          "code": {
+            "language": "sql",
+            "content": "CREATE VIEW V2 AS\nSELECT P.ProdName, C.CatName, P.Price\nFROM   Products P JOIN Categories C ON P.CatID = C.CatID;"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "View V3",
+          "code": {
+            "language": "sql",
+            "content": "CREATE VIEW V3 AS\nSELECT CatID, COUNT(*) AS NumProds, AVG(Price) AS AvgPrice\nFROM   Products\nGROUP BY CatID;"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các View V1, V2, V3 đều không thể cập nhật.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "V1 được định nghĩa trên một bảng đơn (Products) và không chứa hàm tổng hợp nên thao tác UPDATE có thể ánh xạ trực tiếp xuống bảng cơ sở. V2 chứa phép JOIN và V3 chứa hàm tổng hợp + GROUP BY nên không cập nhật trực tiếp được.",
+        "slideRef": "4A_SQL.pdf tr. 105",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-32",
+      "chapter": "4A_SQL",
+      "section": "3. DML: SELECT, INSERT, UPDATE, DELETE",
+      "topic": "Truy vấn và xóa View (Works_on_new)",
+      "category": "exercise",
+      "type": "multi_select",
+      "difficulty": "easy",
+      "tags": [
+        "view",
+        "company-db",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Giả sử đã tạo View Works_on_new trên CSDL COMPANY như sau. Những thao tác nào dưới đây HỢP LỆ?",
+        "code": {
+          "language": "sql",
+          "content": "CREATE VIEW Works_on_new AS\nSELECT Fname, Lname, Pname, Hours\nFROM   Employee, Project, Works_on\nWHERE  Ssn = Essn AND Pno = Pnumber;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT Fname, Lname FROM Works_on_new WHERE Pname = 'Seena';",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "DROP VIEW Works_on_new;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "SELECT Pname, SUM(Hours) FROM Works_on_new GROUP BY Pname;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "SELECT Salary FROM Works_on_new;",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "View cho phép mọi thao tác truy vấn trên các cột đã định nghĩa (Fname, Lname, Pname, Hours) và cho phép xóa bằng DROP VIEW. Ý (d) lỗi vì cột Salary không có trong định nghĩa của Works_on_new.",
+        "slideRef": "4A_SQL.pdf tr. 103–104",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-33",
+      "chapter": "4A_SQL",
+      "section": "4. DCL: COMMIT, ROLLBACK, GRANT, REVOKE",
+      "topic": "Lần vết thu hồi quyền dây chuyền (Cascading REVOKE)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "dcl",
+        "revoke",
+        "cascade-revoke"
+      ],
+      "prompt": {
+        "text": "Quan sát đồ thị cấp quyền trong hình (A1 là chủ sở hữu bảng EMPLOYEE và DEPARTMENT). Sau khi thực hiện tuần tự 3 lệnh sau, tài khoản nào CÒN quyền SELECT trên bảng EMPLOYEE?\n1) A1 chạy: GRANT SELECT ON EMPLOYEE, DEPARTMENT TO A3 WITH GRANT OPTION;\n2) A3 chạy: GRANT SELECT ON EMPLOYEE TO A4;\n3) A1 chạy: REVOKE SELECT ON EMPLOYEE FROM A3;",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/dcl_grant_graph.png",
+            "alt": "Đồ thị cấp quyền và thu hồi quyền dây chuyền giữa DBA, A1, A2, A3, A4",
+            "caption": "Đồ thị lan truyền và thu hồi quyền (GRANT / REVOKE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ còn A1 (chủ sở hữu); cả A3 và A4 đều bị thu hồi quyền SELECT trên EMPLOYEE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Cả A1 và A4 vẫn còn quyền SELECT trên EMPLOYEE; chỉ A3 mất quyền.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Cả A1, A3 và A4 đều mất quyền SELECT trên EMPLOYEE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "A1 mất quyền SELECT trên DEPARTMENT nhưng A4 vẫn giữ quyền trên EMPLOYEE.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Khi A1 thu hồi quyền SELECT trên EMPLOYEE từ A3, DBMS phải tự động thu hồi dây chuyền quyền SELECT trên EMPLOYEE của A4 vì A4 nhận quyền thông qua A3 mà A3 không còn quyền nữa. Chỉ còn chủ sở hữu A1 giữ quyền này.",
+        "slideRef": "4A_SQL.pdf tr. 113–114",
+        "trapNote": "Lưu ý: quyền SELECT trên DEPARTMENT của A3 vẫn còn vì lệnh REVOKE chỉ thu hồi trên EMPLOYEE!"
+      }
+    },
+    {
+      "id": "4A-EX-34",
+      "chapter": "4A_SQL",
+      "section": "4. DCL: COMMIT, ROLLBACK, GRANT, REVOKE",
+      "topic": "Kiểm tra khả năng lan truyền quyền khi KHÔNG có WITH GRANT OPTION",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "dcl",
+        "grant-option"
+      ],
+      "prompt": {
+        "text": "Quan sát đồ thị cấp quyền trong hình: A1 đã chạy lệnh GRANT INSERT, DELETE ON EMPLOYEE, DEPARTMENT TO A2; (không có WITH GRANT OPTION). Sau đó A2 vẫn có thể cấp tiếp quyền INSERT trên EMPLOYEE cho A4.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/dcl_grant_graph.png",
+            "alt": "Đồ thị cấp quyền và thu hồi quyền dây chuyền giữa DBA, A1, A2, A3, A4",
+            "caption": "Đồ thị lan truyền và thu hồi quyền (GRANT / REVOKE)"
+          }
+        ]
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai. Vì A1 không kèm WITH GRANT OPTION khi cấp quyền cho A2, nên A2 chỉ được tự dùng quyền INSERT/DELETE chứ không được phép lan truyền (propagate) quyền đó sang tài khoản khác.",
+        "slideRef": "4A_SQL.pdf tr. 109, 111",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-35",
+      "chapter": "4A_SQL",
+      "section": "4. DCL: COMMIT, ROLLBACK, GRANT, REVOKE",
+      "topic": "Cấp quyền SELECT giới hạn dòng và cột bằng VIEW (ECOMMERCE)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "dcl",
+        "view-security",
+        "ecommerce-db"
+      ],
+      "prompt": {
+        "text": "Trên CSDL ECOMMERCE, chủ sở hữu muốn cho tài khoản SalesStaff CHỈ được xem (SELECT) hai cột FullName, City của các khách hàng ở 'TP.HCM' (không được xem Email hay khách ở tỉnh khác). Cách thực hiện ĐÚNG theo bài giảng 4A là gì?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "CREATE VIEW HCM_Customers AS\nSELECT FullName, City FROM Customers WHERE City = 'TP.HCM';\nGRANT SELECT ON HCM_Customers TO SalesStaff;"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "GRANT SELECT ON Customers (FullName, City) TO SalesStaff\nWHERE City = 'TP.HCM';"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "REVOKE SELECT ON Customers (Email) FROM SalesStaff;"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": {
+            "language": "sql",
+            "content": "GRANT UPDATE ON Customers (FullName, City) TO SalesStaff;"
+          },
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Theo slide tr. 115–116, quyền SELECT không phân quyền theo cột/điều kiện dòng trực tiếp trong GRANT; giải pháp chuẩn là tạo VIEW lọc sẵn cột và dòng cần thiết rồi GRANT SELECT trên VIEW đó.",
+        "slideRef": "4A_SQL.pdf tr. 115–116",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-36",
+      "chapter": "4A_SQL",
+      "section": "4. DCL: COMMIT, ROLLBACK, GRANT, REVOKE",
+      "topic": "Phân quyền theo thuộc tính UPDATE(Price) trên ECOMMERCE",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "dcl",
+        "column-privilege",
+        "ecommerce-db",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Trên CSDL ECOMMERCE, viết lệnh SQL (một dòng) cho phép tài khoản Manager1 chỉ được cập nhật duy nhất cột Price của bảng Products (không kèm WITH GRANT OPTION):",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/ecommerce_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu ECOMMERCE gồm 5 bảng: Customers, Categories, Products, Orders, OrderDetails",
+            "caption": "Lược đồ cơ sở dữ liệu Quản lý Bán hàng (ECOMMERCE)"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "GRANT UPDATE ON Products (Price) TO Manager1;",
+          "GRANT UPDATE ON Products(Price) TO Manager1;",
+          "GRANT UPDATE (Price) ON Products TO Manager1;",
+          "GRANT UPDATE ON Products (Price) TO Manager1",
+          "GRANT UPDATE (Price) ON Products TO Manager1"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Theo cú pháp trên slide tr. 116 (GRANT UPDATE ON EMPLOYEE (SALARY) TO A4;), ta viết: GRANT UPDATE ON Products (Price) TO Manager1; (một số DBMS như SQL Server cũng chấp nhận GRANT UPDATE (Price) ON Products TO Manager1;).",
+        "slideRef": "4A_SQL.pdf tr. 116",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-37",
+      "chapter": "4A_SQL",
+      "section": "4. DCL: COMMIT, ROLLBACK, GRANT, REVOKE",
+      "topic": "Kiểm tra quyền còn lại trên DEPARTMENT sau REVOKE trên EMPLOYEE",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "dcl",
+        "revoke"
+      ],
+      "prompt": {
+        "text": "Quan sát đồ thị cấp quyền trong hình: A1 đã cấp quyền SELECT trên cả hai bảng EMPLOYEE và DEPARTMENT cho A3 kèm WITH GRANT OPTION. Sau đó A1 chạy duy nhất lệnh: REVOKE SELECT ON EMPLOYEE FROM A3;. Khi đó, A3 VẪN CÒN quyền SELECT (kèm khả năng lan truyền) trên bảng DEPARTMENT.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/dcl_grant_graph.png",
+            "alt": "Đồ thị cấp quyền và thu hồi quyền dây chuyền giữa DBA, A1, A2, A3, A4",
+            "caption": "Đồ thị lan truyền và thu hồi quyền (GRANT / REVOKE)"
+          }
+        ]
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. Lệnh REVOKE trên chỉ thu hồi quyền SELECT trên đối tượng EMPLOYEE; quyền SELECT trên DEPARTMENT không bị ảnh hưởng nên A3 vẫn giữ nguyên.",
+        "slideRef": "4A_SQL.pdf tr. 113–114",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4A-EX-38",
+      "chapter": "4A_SQL",
+      "section": "4. DCL: COMMIT, ROLLBACK, GRANT, REVOKE",
+      "topic": "Cấp quyền tạo bảng cơ sở (CREATETAB vs CREATE SCHEMA AUTHORIZATION)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "dcl",
+        "schema",
+        "grant"
+      ],
+      "prompt": {
+        "text": "Trong ví dụ DCL (tr. 110), DBA muốn chỉ riêng tài khoản A1 có quyền tạo bảng cơ sở (tương đương lệnh GRANT CREATETAB TO A1;). Trong SQL2, lệnh nào sau đây mang lại hiệu quả tương đương?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/dcl_grant_graph.png",
+            "alt": "Đồ thị cấp quyền và thu hồi quyền dây chuyền giữa DBA, A1, A2, A3, A4",
+            "caption": "Đồ thị lan truyền và thu hồi quyền (GRANT / REVOKE)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "CREATE SCHEMA EXAMPLE AUTHORIZATION A1;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "CREATE TABLE EXAMPLE AUTHORIZATION A1;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "GRANT SELECT ON EXAMPLE TO A1;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "ALTER USER A1 ADD CREATETAB;",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Theo slide tr. 110, trong SQL2 tác dụng tương đương với GRANT CREATETAB TO A1 đạt được bằng cách DBA thực thi: CREATE SCHEMA EXAMPLE AUTHORIZATION A1;",
+        "slideRef": "4A_SQL.pdf tr. 110",
+        "trapNote": null
+      }
+    }
+  ]
+}

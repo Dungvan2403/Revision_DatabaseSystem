@@ -1,0 +1,21 @@
+{
+  "course": "CO2013 - Hệ cơ sở dữ liệu (HCMUT)",
+  "schema": "schema.json",
+  "assetsBase": "assets",
+  "chapters": [
+    {
+      "id": "4A_SQL",
+      "title": "4A: Structured Query Language (SQL cơ bản, DDL, DML, Triggers, Views, DCL)",
+      "file": "data/4A_SQL.json",
+      "sourceSummary": "../slide/summaries/4A_SQL.pdf",
+      "status": "ready",
+      "questionCount": 70
+    }
+  ],
+  "plannedChapters": [
+    "4B_AdvancedSQL",
+    "5_Normalization",
+    "6_DataStorageIndexingStructures",
+    "7_DatabaseSecurity"
+  ]
+}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CO2013 Quiz — Hệ cơ sở dữ liệu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cột trái cùng: các ô vuông mã bài giảng (1, 2, 3B, 4A, 4B, 5, 6, 7...) -->
+    <aside class="chapter-rail" aria-label="Danh sách bài giảng trắc nghiệm">
+      <div class="rail-brand" title="CO2013 — Hệ cơ sở dữ liệu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path>
+        </svg>
+      </div>
+
+      <nav id="chapterList" class="chapter-list" aria-label="Chọn chương"></nav>
+
+      <div class="rail-footer">
+        <button id="resetProgressBtn" class="rail-icon-btn" type="button" title="Làm lại tiến độ chương này" aria-label="Làm lại tiến độ chương này">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+        <button id="themeToggleBtn" class="rail-icon-btn" type="button" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+          <svg id="themeIconSun" class="icon-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Khu vực làm bài chính: 2 box lớn song song + 1 thanh ngang Đáp án bên dưới -->
+    <main class="workspace">
+      <div class="qa-grid">
+        <!-- Box 1: Câu hỏi (hình ảnh) + Nút Câu trước / Câu tiếp ở góc trên -->
+        <section class="bento-card question-card" aria-label="Nội dung câu hỏi">
+          <header class="card-header question-header">
+            <div class="header-meta">
+              <span id="questionCounter" class="counter-pill">Câu 0 / 0</span>
+              <span id="questionBadge" class="meta-badge">Đang tải...</span>
+              <div class="filter-group" role="group" aria-label="Lọc loại câu hỏi">
+                <button class="filter-btn active" type="button" data-filter="all">Tất cả</button>
+                <button class="filter-btn" type="button" data-filter="theory">Lý thuyết</button>
+                <button class="filter-btn" type="button" data-filter="exercise">Bài tập</button>
+              </div>
+              <button id="shuffleBtn" class="icon-pill-btn" type="button" title="Xáo trộn thứ tự câu hỏi" aria-label="Xáo trộn thứ tự câu hỏi">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="16 3 21 3 21 8"></polyline>
+                  <line x1="4" y1="20" x2="21" y2="3"></line>
+                  <polyline points="21 16 21 21 16 21"></polyline>
+                  <line x1="15" y1="15" x2="21" y2="21"></line>
+                  <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+              </button>
+            </div>
+
+            <div class="nav-controls">
+              <button id="prevBtn" class="nav-btn" type="button" aria-label="Câu trước">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Trước</span>
+              </button>
+              <button id="nextBtn" class="nav-btn nav-btn-primary" type="button" aria-label="Câu tiếp theo">
+                <span>Tiếp</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="card-body question-body">
+            <div id="questionTopic" class="question-topic"></div>
+            <div id="questionText" class="question-text"></div>
+            <div id="questionCodeWrap" class="code-wrap hidden"></div>
+            <div id="questionImages" class="image-gallery hidden"></div>
+          </div>
+        </section>
+
+        <!-- Box 2: Các box Đáp án (hình ảnh / chữ / code / ghép cặp / điền khuyết) -->
+        <section class="bento-card answer-card" aria-label="Các phương án trả lời">
+          <header class="card-header answer-header">
+            <div class="answer-title-group">
+              <h2 id="answerTypeTitle" class="answer-heading">Đáp án</h2>
+              <span id="answerHint" class="answer-hint"></span>
+            </div>
+            <div id="scorePill" class="score-pill" title="Số câu làm đúng / Tổng số câu đã làm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              <span id="scoreText">0 / 0</span>
+            </div>
+          </header>
+
+          <div id="answerContainer" class="card-body answer-body"></div>
+
+          <div id="submitBar" class="submit-bar hidden">
+            <button id="submitAnswerBtn" class="submit-btn" type="button">Kiểm tra đáp án</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Thanh ngang bo tròn bên dưới: Chỉ hiển thị Đáp án đúng + Giải thích -->
+      <section id="explanationBar" class="bento-card explanation-bar" aria-live="polite" aria-label="Đáp án và giải thích">
+        <div id="explanationEmpty" class="explanation-empty">
+          <div class="explanation-empty-left">
+            <span class="explanation-label">Đáp án</span>
+            <span class="explanation-placeholder">Chọn hoặc nhập câu trả lời ở khung bên phải để xem đáp án đúng và giải thích chi tiết.</span>
+          </div>
+          <div class="shortcut-hints" aria-hidden="true">
+            <kbd>←</kbd><kbd>→</kbd> Chuyển câu
+            <span class="dot">·</span>
+            <kbd>1</kbd>–<kbd>6</kbd> Chọn nhanh
+          </div>
+        </div>
+
+        <div id="explanationContent" class="explanation-content hidden">
+          <div class="explanation-top">
+            <div class="result-group">
+              <span id="resultPill" class="result-pill"></span>
+              <span id="correctAnswerText" class="correct-answer-text"></span>
+            </div>
+            <span id="slideRefBadge" class="slide-ref-badge"></span>
+          </div>
+          <p id="explanationText" class="explanation-text"></p>
+          <div id="trapNoteBox" class="trap-note hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span id="trapNoteText"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox phóng to hình ảnh (đề bài hoặc đáp án) -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Xem phóng to hình ảnh">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Đóng xem ảnh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImg" src="" alt="" />
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\definecolor{hdr}{HTML}{1E3A5F}
+\begin{document}
+\begin{tabular}{clccrc}
+  \multicolumn{6}{c}{\textbf{\color{hdr}Bảng mẫu EMPLOYEE (8 dòng)}} \\
+  \toprule
+  \textbf{SSN} & \textbf{Fname} & \textbf{Sex} & \textbf{Dno} & \textbf{Salary} & \textbf{SuperSSN} \\
+  \midrule
+  123456789 & John     & M & 5    & 30000 & 333445555 \\
+  333445555 & Franklin & M & 5    & 40000 & 888665555 \\
+  666884444 & Ramesh   & M & 5    & 38000 & 333445555 \\
+  453453453 & Joyce    & F & 5    & 25000 & 333445555 \\
+  999887777 & Alicia   & F & 4    & 25000 & 987654321 \\
+  987654321 & Jennifer & F & 4    & 43000 & 888665555 \\
+  987987987 & Ahmad    & M & 4    & 25000 & 987654321 \\
+  888665555 & James    & M & 1    & 55000 & NULL      \\
+  \bottomrule
+\end{tabular}
+\end{document}

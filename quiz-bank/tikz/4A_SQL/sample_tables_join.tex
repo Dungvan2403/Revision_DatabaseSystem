@@ -1,0 +1,37 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\definecolor{hdr}{HTML}{1E3A5F}
+
+\begin{document}
+\begin{tikzpicture}[font=\normalsize]
+\node[anchor=north west] (t1) at (0,0) {
+  \begin{tabular}{cc}
+    \multicolumn{2}{c}{\textbf{\color{hdr}Bảng T1}} \\
+    \toprule
+    \textbf{A} & \textbf{B} \\
+    \midrule
+    1 & x \\
+    2 & y \\
+    3 & z \\
+    \bottomrule
+  \end{tabular}
+};
+\node[anchor=north west] (t2) at (3.4,0) {
+  \begin{tabular}{cc}
+    \multicolumn{2}{c}{\textbf{\color{hdr}Bảng T2}} \\
+    \toprule
+    \textbf{B} & \textbf{C} \\
+    \midrule
+    x & 10 \\
+    y & 20 \\
+    w & 30 \\
+    \bottomrule
+  \end{tabular}
+};
+\end{tikzpicture}
+\end{document}
