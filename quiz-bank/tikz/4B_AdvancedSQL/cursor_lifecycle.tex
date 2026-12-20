@@ -1,0 +1,47 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric}
+\usepackage{xcolor}
+
+\definecolor{cblue}{HTML}{0B3D91}
+\definecolor{cgreen}{HTML}{0B6E4F}
+\definecolor{cpurp}{HTML}{6A1B9A}
+\definecolor{bglight}{HTML}{F8FAFC}
+\definecolor{bgok}{HTML}{ECFDF5}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=cblue, thick, rounded corners=4pt, fill=bglight, minimum width=2.3cm, minimum height=0.95cm, align=center, inner sep=5pt},
+  dec/.style={draw=cpurp, thick, diamond, aspect=2.1, fill=bglight, align=center, inner sep=2pt},
+  endbox/.style={draw=cgreen, thick, rounded corners=4pt, fill=bgok, minimum width=2.3cm, minimum height=0.95cm, align=center, inner sep=5pt},
+  arr/.style={-{Stealth[length=5pt,width=4pt]}, thick, draw=cblue}
+]
+
+\node[box] (d) {\textbf{1. DECLARE}\\Định nghĩa\\SELECT};
+\node[box, right=0.65cm of d] (o) {\textbf{2. OPEN}\\Nạp tập\\kết quả};
+\node[box, right=0.65cm of o] (f) {\textbf{3. FETCH NEXT}\\Đọc dòng đầu\\vào biến};
+\node[dec, right=0.7cm of f] (w) {\textbf{@@FETCH\_STATUS}\\= 0?};
+\node[box, below=1.0cm of w] (p) {\textbf{Xử lý dòng}\\(PRINT / UPDATE)\\+ FETCH NEXT};
+\node[endbox, right=1.6cm of w] (c) {\textbf{4. CLOSE}\\Giải phóng\\tập kết quả};
+\node[endbox, right=0.65cm of c] (de) {\textbf{5. DEALLOCATE}\\Xóa định nghĩa\\\& bộ nhớ};
+
+\draw[arr] (d) -- (o);
+\draw[arr] (o) -- (f);
+\draw[arr] (f) -- (w);
+\draw[arr, draw=cgreen] (w) -- node[above, font=\footnotesize\bfseries, text=cgreen] {Sai (-1 / -2)} (c);
+\draw[arr] (c) -- (de);
+\draw[arr, draw=cpurp] (w) -- node[right, font=\footnotesize\bfseries, text=cpurp] {Đúng (0)} (p);
+\draw[arr, draw=cpurp] (p.west) -| ([xshift=-0.25cm]w.west) -- (w.west);
+
+\node[below=0.95cm of o, anchor=north, font=\footnotesize, align=left, draw=gray!60, rounded corners=3pt, fill=white, inner sep=5pt] {
+  \textbf{Giá trị @@FETCH\_STATUS:}\\
+  • \textbf{0}: FETCH thành công\\
+  • \textbf{-1}: Thất bại hoặc quá dòng cuối\\
+  • \textbf{-2}: Dòng đã bị xóa / không tồn tại
+};
+
+\end{tikzpicture}
+\end{document}

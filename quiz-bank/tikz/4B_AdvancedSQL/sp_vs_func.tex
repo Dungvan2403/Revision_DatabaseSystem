@@ -1,0 +1,22 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\definecolor{hdr}{HTML}{0B3D91}
+\definecolor{ok}{HTML}{0B6E4F}
+\definecolor{no}{HTML}{A31515}
+\begin{document}
+\begin{tabular}{lcc}
+  \multicolumn{3}{c}{\textbf{\color{hdr}Đối chiếu Stored Procedure vs. User-Defined Function (SQL Server)}} \\
+  \toprule
+  \textbf{Đặc điểm} & \textbf{Stored Procedure} & \textbf{Function (UDF)} \\
+  \midrule
+  Bắt buộc trả về giá trị & Không & {\color{ok}Có (vô hướng / bảng)} \\
+  Gọi trực tiếp trong SELECT / WHERE & {\color{no}Không} & {\color{ok}Có} \\
+  Thực hiện INSERT / UPDATE / DELETE & {\color{ok}Có} & {\color{no}Không} \\
+  Tham số OUTPUT & {\color{ok}Hỗ trợ} & {\color{no}Không hỗ trợ} \\
+  Gọi Stored Procedure bên trong & {\color{ok}Có (tối đa 32 cấp)} & {\color{no}Không} \\
+  \bottomrule
+\end{tabular}
+\end{document}

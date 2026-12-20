@@ -1,0 +1,49 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\definecolor{hdr}{HTML}{1E3A5F}
+\definecolor{badbg}{HTML}{FEE2E2}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+\node[anchor=north west] (l) at (0,0) {
+  \begin{tabular}{ll}
+    \multicolumn{2}{c}{\textbf{\color{hdr}EMP\_LOCS}} \\
+    \toprule
+    \textbf{Ename} & \textbf{Plocation} \\
+    \midrule
+    Narayan, Ramesh K. & Houston \\
+    Wong, Franklin T.  & Houston \\
+    Borg, James E.     & Houston \\
+    Smith, John B.     & Bellaire \\
+    \bottomrule
+  \end{tabular}
+};
+\node[anchor=north west] (r) at (5.3,0) {
+  \begin{tabular}{lcll}
+    \multicolumn{4}{c}{\textbf{\color{hdr}EMP\_PROJ1}} \\
+    \toprule
+    \textbf{Ssn} & \textbf{Pnum} & \textbf{Pname} & \textbf{Plocation} \\
+    \midrule
+    666884444 & 3 & ProductZ & Houston \\
+    123456789 & 1 & ProductX & Bellaire \\
+    \bottomrule
+  \end{tabular}
+};
+\node[anchor=north west] (j) at (0.3,-3.2) {
+  \begin{tabular}{lclll}
+    \multicolumn{5}{c}{\textbf{\color{red!70!black}EMP\_LOCS $\bowtie$ EMP\_PROJ1 (kết qua Plocation không phải PK/FK)}} \\
+    \toprule
+    \textbf{Ssn} & \textbf{Pnum} & \textbf{Pname} & \textbf{Plocation} & \textbf{Ename} \\
+    \midrule
+    666884444 & 3 & ProductZ & Houston & Narayan, Ramesh K. \\
+    \rowcolor{badbg} 666884444 & 3 & ProductZ & Houston & Wong, Franklin T. (bộ giả!) \\
+    \rowcolor{badbg} 666884444 & 3 & ProductZ & Houston & Borg, James E. (bộ giả!) \\
+    \bottomrule
+  \end{tabular}
+};
+\end{tikzpicture}
+\end{document}

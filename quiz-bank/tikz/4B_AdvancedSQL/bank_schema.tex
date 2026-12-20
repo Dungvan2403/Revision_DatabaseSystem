@@ -1,0 +1,56 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+\usepackage{xcolor}
+
+\definecolor{hdr}{HTML}{0B3D91}
+\definecolor{cellbg}{HTML}{F8FAFC}
+\definecolor{borderc}{HTML}{475569}
+\definecolor{fkcolor}{HTML}{0B6E4F}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  cell/.style={draw=borderc, fill=cellbg, minimum height=0.62cm, minimum width=1.65cm, inner sep=3pt, anchor=west},
+  tblname/.style={font=\bfseries\small, text=hdr, anchor=south west, inner sep=1pt},
+  fk/.style={-{Stealth[length=5pt,width=4pt]}, thick, draw=fkcolor}
+]
+
+% Customers
+\node[tblname] at (0, 0.35) {BankCustomers};
+\node[cell] (c1) at (0,0) {\underline{CustID}};
+\node[cell, minimum width=1.9cm] (c2) at (c1.east) {FullName};
+\node[cell, minimum width=1.6cm] (c3) at (c2.east) {Phone};
+
+% Accounts
+\node[tblname] at (0, -1.65) {Accounts};
+\node[cell] (a1) at (0,-2.0) {\underline{AccID}};
+\node[cell] (a2) at (a1.east) {CustID};
+\node[cell] (a3) at (a2.east) {Balance};
+\node[cell] (a4) at (a3.east) {Status};
+
+% Transactions
+\node[tblname] at (0, -3.65) {Transactions};
+\node[cell] (t1) at (0,-4.0) {\underline{TxnID}};
+\node[cell] (t2) at (t1.east) {AccID};
+\node[cell] (t3) at (t2.east) {TxnType};
+\node[cell] (t4) at (t3.east) {Amount};
+\node[cell] (t5) at (t4.east) {TxnDate};
+
+% AuditLogs
+\node[tblname] at (0, -5.65) {AuditLogs};
+\node[cell] (l1) at (0,-6.0) {\underline{LogID}};
+\node[cell] (l2) at (l1.east) {AccID};
+\node[cell, minimum width=1.8cm] (l3) at (l2.east) {OldBalance};
+\node[cell, minimum width=1.8cm] (l4) at (l3.east) {NewBalance};
+\node[cell, minimum width=1.7cm] (l5) at (l4.east) {ChangedAt};
+
+% FK Arrows
+\draw[fk] (a2.north) -- ++(0,0.45) -| (c1.south);
+\draw[fk] (t2.north) -- ++(0,0.45) -| (a1.south);
+\draw[fk] (l2.south) -- ++(0,-0.45) -- ++(7.6,0) |- ([yshift=-0.5cm]a1.south) -- (a1.south);
+
+\end{tikzpicture}
+\end{document}

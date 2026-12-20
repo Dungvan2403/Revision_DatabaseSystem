@@ -1,0 +1,2205 @@
+{
+  "chapter": "4B_AdvancedSQL",
+  "title": "4B: Advanced SQL (T-SQL: Biến, Vòng lặp, SP, Function, Trigger, Cursor, Error Handling)",
+  "sourceSummary": "../slide/summaries/4B_AdvancedSQL.pdf",
+  "sourceSlides": [
+    "../slide/4B_AdvancedSQL.pdf",
+    "../slide/COMPANY schema.pdf"
+  ],
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "4B-TH-01",
+      "chapter": "4B_AdvancedSQL",
+      "section": "1. Basic Syntax",
+      "topic": "Khai báo và gán biến trong T-SQL",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "variables",
+        "t-sql"
+      ],
+      "prompt": {
+        "text": "Trong T-SQL (SQL Server), phát biểu nào sau đây ĐÚNG về cách khai báo và gán giá trị cho biến cục bộ?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Khai báo biến bằng DECLARE kèm tiền tố @ trước tên biến; có thể gán giá trị bằng SET hoặc trực tiếp trong câu lệnh SELECT.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Khai báo biến bằng từ khóa VAR không cần tiền tố @ và chỉ gán được bằng dấu :=.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Lệnh SET có thể gán cùng lúc 5 biến khác nhau từ 5 cột của một bảng trong một câu lệnh duy nhất.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không thể gán kết quả của một truy vấn con (SELECT COUNT(*)) cho biến bằng lệnh SET.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Trên SQL Server, biến khai báo bằng DECLARE @ten_bien <kiểu_dữ_liệu>. Có thể gán bằng SET @var = <giá_trị hoặc subquery đơn trị> hoặc SELECT @v1 = col1, @v2 = col2 FROM ... (gán nhiều biến cùng lúc).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 3–6",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-02",
+      "chapter": "4B_AdvancedSQL",
+      "section": "1. Basic Syntax",
+      "topic": "BEGIN...END và IF...ELSE",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "begin-end",
+        "if-else",
+        "t-sql"
+      ],
+      "prompt": {
+        "text": "Trong T-SQL, cặp từ khóa BEGIN...END bắt buộc phải sử dụng khi nhánh IF, ELSE hoặc vòng lặp WHILE chứa từ hai câu lệnh trở lên.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. Nếu không bọc trong BEGIN...END, IF/ELSE/WHILE chỉ coi duy nhất câu lệnh đầu tiên là nằm trong nhánh/vòng lặp đó.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 7–10",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-03",
+      "chapter": "4B_AdvancedSQL",
+      "section": "1. Basic Syntax",
+      "topic": "BREAK và CONTINUE trong vòng lặp WHILE",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "while",
+        "break",
+        "continue",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi lệnh/biến hệ thống trong T-SQL ở cột trái với đúng chức năng tương ứng ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "BREAK",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "CONTINUE",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "@@ROWCOUNT",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "PRINT",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Bỏ qua phần còn lại của lượt lặp hiện tại và quay lại đầu vòng lặp WHILE",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Xuất thông điệp chuỗi ra tab Messages",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Thoát ngay lập tức khỏi vòng lặp WHILE hiện tại",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "Trả về số dòng chịu ảnh hưởng bởi câu lệnh SQL ngay trước đó",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R1",
+        "L3": "R4",
+        "L4": "R2"
+      },
+      "explanation": {
+        "text": "BREAK thoát hẳn vòng lặp; CONTINUE bỏ qua phần còn lại của lượt lặp hiện tại; @@ROWCOUNT đếm số dòng tác động của lệnh trước; PRINT in thông báo.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 7, 10–12",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-04",
+      "chapter": "4B_AdvancedSQL",
+      "section": "2. Stored Procedure",
+      "topic": "Lợi ích của Stored Procedure",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "easy",
+      "tags": [
+        "stored-procedure",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Theo bài giảng 4B, những lợi ích nào sau đây là của Stored Procedure?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Giảm lưu lượng mạng (reduces network traffic).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Tăng cường bảo mật (stronger security).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Tái sử dụng mã và dễ bảo trì (reusable, easier to maintain).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Cho phép gọi trực tiếp bên trong mệnh đề WHERE của câu lệnh SELECT.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Ý (a), (b), (c) là các lợi ích cốt lõi trên slide tr. 14–15 (kèm cải thiện hiệu năng). Ý (d) sai vì Stored Procedure không gọi trực tiếp trong SELECT/WHERE được (đó là đặc trưng của Function).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 14–15",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-05",
+      "chapter": "4B_AdvancedSQL",
+      "section": "2. Stored Procedure",
+      "topic": "Tham số OUTPUT khi gọi EXEC",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "stored-procedure",
+        "output-param",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Khi một Stored Procedure khai báo tham số đầu ra @EmpCount INT OUTPUT, lúc gọi thủ tục bằng EXEC ta không cần ghi lại từ khóa OUTPUT sau biến nhận giá trị.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai. Trong SQL Server, cả lúc định nghĩa thủ tục lẫn lúc gọi EXEC đều bắt buộc ghi từ khóa OUTPUT (hoặc OUT); nếu thiếu OUTPUT ở lệnh EXEC thì biến bên ngoài vẫn giữ giá trị cũ (thường là NULL).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 19–20",
+        "trapNote": "Bẫy rất hay gặp trong bài thi viết/bắt lỗi T-SQL: quên chữ OUTPUT ở dòng EXEC!"
+      }
+    },
+    {
+      "id": "4B-TH-06",
+      "chapter": "4B_AdvancedSQL",
+      "section": "2. Stored Procedure",
+      "topic": "Giới hạn lồng nhau của Stored Procedure",
+      "category": "theory",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "stored-procedure",
+        "nesting-limit",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Trong SQL Server, một Stored Procedure gọi lồng nhau (nested procedure calls) tối đa được bao nhiêu cấp? (Nhập một số nguyên)",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "32"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Theo slide tr. 21, SQL Server cho phép gọi lồng Stored Procedure tối đa 32 cấp (có thể kiểm tra bằng biến hệ thống @@NESTLEVEL).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 21",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-07",
+      "chapter": "4B_AdvancedSQL",
+      "section": "3. Function",
+      "topic": "Phân biệt Stored Procedure vs Function",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "function",
+        "stored-procedure"
+      ],
+      "prompt": {
+        "text": "Quan sát bảng so sánh giữa Stored Procedure và User-Defined Function (UDF). Phát biểu nào sau đây ĐÚNG về Function trong SQL Server?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/sp_vs_func.png",
+            "alt": "Bảng so sánh Stored Procedure và User-Defined Function",
+            "caption": "So sánh Stored Procedure vs. Function"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Function có thể tự do thực hiện INSERT, UPDATE, DELETE trực tiếp lên các bảng cơ sở.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Function bắt buộc trả về một giá trị (vô hướng hoặc bảng) và có thể gọi trực tiếp trong câu lệnh SELECT/WHERE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Function hỗ trợ tham số OUTPUT giống hệt Stored Procedure.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Function có thể gọi một Stored Procedure bằng lệnh EXEC ở bên trong thân hàm.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "UDF bắt buộc trả về một giá trị (Scalar hoặc Table) và gọi được trong SELECT/WHERE/JOIN. UDF không được phép sửa bảng gốc, không có tham số OUTPUT và không gọi được Stored Procedure bên trong.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 24–25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-08",
+      "chapter": "4B_AdvancedSQL",
+      "section": "3. Function",
+      "topic": "Hai loại User-Defined Function",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "function",
+        "scalar",
+        "tvf"
+      ],
+      "prompt": {
+        "text": "Một Table-Valued Function (TVF) trả về kết quả có cấu trúc bảng (RETURNS TABLE), do đó có thể được đặt ở mệnh đề FROM trong câu lệnh SELECT giống như một bảng hoặc View.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. Inline TVF hoặc Multi-statement TVF đều trả về dữ liệu dạng bảng và truy vấn bằng SELECT * FROM dbo.TenHam(...).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-09",
+      "chapter": "4B_AdvancedSQL",
+      "section": "3. Function",
+      "topic": "Gọi Scalar Function cần tiền tố schema",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "function",
+        "scalar",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Trong SQL Server, khi gọi một Scalar-Valued Function do người dùng tạo trong câu SELECT, ta bắt buộc phải chỉ rõ tên schema phía trước (ví dụ dbo.ufn_CalcBonus(Salary)).",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. Nếu không ghi tên schema (như dbo.), SQL Server sẽ báo lỗi không nhận diện được hàm built-in tương ứng.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 24–25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-10",
+      "chapter": "4B_AdvancedSQL",
+      "section": "4. Trigger",
+      "topic": "Tất cả đặc điểm Trigger (phong cách Quiz-SQL CO2013)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "trigger",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Chọn phát biểu ĐÚNG về Trigger trong SQL Server:",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả các phát biểu đã cho về Trigger đều đúng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Tất cả các phát biểu đã cho về Trigger đều sai.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Trigger là một thủ tục lưu trữ đặc biệt được DBMS tự động kích hoạt khi có sự kiện xảy ra.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Trigger có thể dùng để tự động tính giá trị thuộc tính dẫn xuất và ghi nhận kiểm toán (auditing).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Một bảng có thể định nghĩa nhiều DML Trigger khác nhau (ví dụ trigger cho INSERT, trigger cho UPDATE, trigger cho DELETE).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Cả (c), (d), (e) đều đúng theo slide tr. 26–27 và đề Quiz-SQL CO2013 (nhớ câu bẫy: \"each table can only have at most one trigger\" là SAI).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 26–27 (và Câu 7 Quiz-SQL CO2013)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-11",
+      "chapter": "4B_AdvancedSQL",
+      "section": "4. Trigger",
+      "topic": "Sự khác nhau giữa AFTER/FOR và INSTEAD OF Trigger",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "trigger",
+        "after",
+        "instead-of"
+      ],
+      "prompt": {
+        "text": "Trong SQL Server, INSTEAD OF trigger khác với AFTER (hoặc FOR) trigger ở điểm nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "INSTEAD OF chạy thay thế cho thao tác DML gốc và chạy trước bước kiểm tra ràng buộc trên bảng; AFTER chạy sau khi thao tác DML và ràng buộc đã hợp lệ.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "INSTEAD OF chỉ dùng cho DDL trigger (CREATE, DROP), không dùng được cho bảng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "AFTER trigger luôn chạy trước khi kiểm tra khóa chính và khóa ngoại.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "FOR và INSTEAD OF hoàn toàn đồng nghĩa nhau trong SQL Server.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Thứ tự chuẩn trong SQL Server là: (1) INSTEAD OF trigger (thay thế lệnh DML gốc) → (2) kiểm tra ràng buộc → (3) AFTER/FOR trigger. Trong SQL Server, FOR đồng nghĩa với AFTER.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 28–29",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-12",
+      "chapter": "4B_AdvancedSQL",
+      "section": "4. Trigger",
+      "topic": "Bảng ảo INSERTED và DELETED (bẫy ghi ngược trên slide 4B tr. 29)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "hard",
+      "tags": [
+        "trigger",
+        "inserted",
+        "deleted",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Trong SQL Server, khi xảy ra sự kiện UPDATE trên bảng, bảng ảo DELETED chứa các dòng mang giá trị MỚI sau cập nhật, còn INSERTED chứa các dòng mang giá trị CŨ trước cập nhật.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! Trong SQL Server thật (và slide 4A_SQL.pdf tr. 101), khi UPDATE thì INSERTED luôn chứa giá trị MỚI (sau UPDATE) và DELETED chứa giá trị CŨ (trước UPDATE). (Lưu ý: slide 4B_AdvancedSQL.pdf tr. 29 vô tình ghi ngược hai ô này).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 29 (đối chiếu 4A_SQL.pdf tr. 101)",
+        "trapNote": "Nhớ nguyên tắc tự nhiên: UPDATE = DELETE dòng cũ (vào DELETED) + INSERT dòng mới (vào INSERTED)."
+      }
+    },
+    {
+      "id": "4B-TH-13",
+      "chapter": "4B_AdvancedSQL",
+      "section": "4. Trigger",
+      "topic": "Quản lý bật/tắt/xóa Trigger",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "easy",
+      "tags": [
+        "trigger",
+        "manage-triggers",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những lệnh nào sau đây hợp lệ để quản lý Trigger trên bảng trong SQL Server?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "DISABLE TRIGGER Check_Dnumber ON Department;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "ENABLE TRIGGER Check_Dnumber ON Department;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "DROP TRIGGER Check_Dnumber;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "EXEC TRIGGER Check_Dnumber;",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Ta có thể bật/tắt/sửa/xóa trigger bằng ENABLE, DISABLE, ALTER, DROP. Không thể gọi thủ công trigger bằng lệnh EXEC (trigger chỉ tự kích hoạt theo sự kiện).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 30",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-14",
+      "chapter": "4B_AdvancedSQL",
+      "section": "5. Cursor",
+      "topic": "Thứ tự 5 bước vòng đời Cursor",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "cursor",
+        "lifecycle"
+      ],
+      "prompt": {
+        "text": "Quan sát sơ đồ vòng đời Cursor. Thứ tự đúng của năm bước sử dụng Cursor trong SQL Server là gì?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/cursor_lifecycle.png",
+            "alt": "Sơ đồ vòng đời 5 bước của Cursor và giá trị @@FETCH_STATUS",
+            "caption": "Vòng đời Cursor & giá trị @@FETCH_STATUS"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "OPEN → DECLARE → FETCH → DEALLOCATE → CLOSE",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "DECLARE → OPEN → FETCH → CLOSE → DEALLOCATE",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "DECLARE → FETCH → OPEN → DEALLOCATE → CLOSE",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "OPEN → FETCH → DECLARE → CLOSE → DEALLOCATE",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Vòng đời chuẩn của Cursor luôn theo đúng trình tự: DECLARE → OPEN → FETCH (lặp với WHILE @@FETCH_STATUS = 0) → CLOSE → DEALLOCATE.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 33–35",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-15",
+      "chapter": "4B_AdvancedSQL",
+      "section": "5. Cursor",
+      "topic": "Phân biệt CLOSE và DEALLOCATE",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "cursor",
+        "close",
+        "deallocate"
+      ],
+      "prompt": {
+        "text": "Sau khi chạy CLOSE emp_cursor;, định nghĩa con trỏ bị xóa vĩnh viễn khỏi bộ nhớ và không thể chạy lại OPEN emp_cursor; nếu không DECLARE lại.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai. CLOSE chỉ đóng tập kết quả hiện tại (vẫn giữ định nghĩa nên có thể OPEN lại); phải dùng DEALLOCATE mới xóa hẳn định nghĩa và giải phóng hoàn toàn bộ nhớ.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 34–35",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-16",
+      "chapter": "4B_AdvancedSQL",
+      "section": "5. Cursor",
+      "topic": "Giá trị của @@FETCH_STATUS",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "medium",
+      "tags": [
+        "cursor",
+        "fetch-status",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi giá trị trả về của hàm hệ thống @@FETCH_STATUS ở cột trái với đúng ý nghĩa của nó ở cột phải.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/cursor_lifecycle.png",
+            "alt": "Sơ đồ vòng đời 5 bước của Cursor và giá trị @@FETCH_STATUS",
+            "caption": "Vòng đời Cursor & giá trị @@FETCH_STATUS"
+          }
+        ]
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "0",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "-1",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "-2",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Lệnh FETCH thất bại hoặc đã vượt quá dòng cuối cùng của tập kết quả",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Dòng cần đọc không còn tồn tại (đã bị xóa)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Lệnh FETCH đọc dòng thành công",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R1",
+        "L3": "R2"
+      },
+      "explanation": {
+        "text": "Theo SQL Server: @@FETCH_STATUS = 0 là thành công; -1 là thất bại/ngoài tập kết quả; -2 là dòng cần đọc bị mất.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 35",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-17",
+      "chapter": "4B_AdvancedSQL",
+      "section": "6. Error Handling",
+      "topic": "Các mức Severity của RAISERROR",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "error-handling",
+        "raiserror",
+        "severity"
+      ],
+      "prompt": {
+        "text": "Trong lệnh RAISERROR (msg_str, severity, state) của SQL Server, mức severity nào sau đây là lỗi người dùng thông thường (user-correctable errors) và mức nào làm ngắt kết nối ngay (fatal errors)?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "0–9: user errors; 11–16: fatal errors.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "11–16: user errors (thường dùng mức 16); 20–25: fatal errors (ngắt kết nối, bắt buộc WITH LOG).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "17–19: informational; 1–5: fatal errors.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Mọi mức từ 0 đến 25 đều tự động ngắt kết nối client.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Theo slide tr. 40: 0–9 là thông báo thông tin; 11–16 là lỗi người dùng (mức 16 hay dùng nhất); 17–19 là lỗi tài nguyên/phần mềm; 20–25 là fatal errors làm ngắt kết nối và yêu cầu WITH LOG.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 40",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-18",
+      "chapter": "4B_AdvancedSQL",
+      "section": "6. Error Handling",
+      "topic": "Phạm vi lỗi mà TRY...CATCH bắt được",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "try-catch",
+        "error-handling",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những loại lỗi nào sau đây KHÔNG bị khối TRY...CATCH bắt giữ trong SQL Server?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/try_catch_flow.png",
+            "alt": "Sơ đồ luồng xử lý lỗi TRY...CATCH và 6 hàm lỗi trong SQL Server",
+            "caption": "Luồng TRY...CATCH & 6 hàm thông tin lỗi"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Lỗi biên dịch / lỗi cú pháp SQL (syntax/compile errors).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Lỗi nghiêm trọng có Severity >= 20 làm ngắt kết nối phiên làm việc.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Lỗi chia cho 0 khi thực thi SELECT 1/0 (Severity 16).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Lỗi vi phạm ràng buộc khóa ngoại khi DELETE (Severity 16).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "text": "TRY...CATCH bắt các lỗi thực thi có Severity 11–19 (như chia cho 0 hay vi phạm FK). Nó không bắt lỗi biên dịch/cú pháp và lỗi Severity >= 20 làm đứt kết nối.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 41–45",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-19",
+      "chapter": "4B_AdvancedSQL",
+      "section": "6. Error Handling",
+      "topic": "6 hàm hệ thống trong khối CATCH",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "try-catch",
+        "error-functions",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi hàm thông tin lỗi trong khối CATCH với giá trị mà nó trả về.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/try_catch_flow.png",
+            "alt": "Sơ đồ luồng xử lý lỗi TRY...CATCH và 6 hàm lỗi trong SQL Server",
+            "caption": "Luồng TRY...CATCH & 6 hàm thông tin lỗi"
+          }
+        ]
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "ERROR_NUMBER()",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "ERROR_LINE()",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "ERROR_PROCEDURE()",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "ERROR_MESSAGE()",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Chuỗi văn bản mô tả đầy đủ nguyên nhân lỗi",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Số dòng câu lệnh đã phát sinh lỗi",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Tên Stored Procedure/Trigger xảy ra lỗi (NULL nếu ở batch thường)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "Mã số nguyên định danh loại lỗi",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R4",
+        "L2": "R2",
+        "L3": "R3",
+        "L4": "R1"
+      },
+      "explanation": {
+        "text": "Khớp trực tiếp 4 trong 6 hàm hệ thống ERROR_*() khả dụng bên trong khối CATCH (hai hàm còn lại là ERROR_SEVERITY() và ERROR_STATE()).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 42–44",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-TH-20",
+      "chapter": "4B_AdvancedSQL",
+      "section": "6. Error Handling",
+      "topic": "So sánh RAISERROR và THROW",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "raiserror",
+        "throw",
+        "error-handling"
+      ],
+      "prompt": {
+        "text": "Phát biểu nào sau đây ĐÚNG khi so sánh giữa RAISERROR và THROW trong SQL Server (theo slide tr. 49)?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "THROW cho phép tùy chỉnh severity từ 0 đến 25, còn RAISERROR cố định severity = 16.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "THROW cố định severity = 16, yêu cầu mã lỗi tùy chỉnh >= 50000, câu lệnh ngay trước nó phải kết thúc bằng dấu chấm phẩy (;), và có thể dùng THROW; không tham số trong CATCH để ném lại lỗi gốc.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "RAISERROR bắt buộc mã lỗi >= 50000 và tự động ngắt batch ngay cả khi không có RETURN.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "THROW không thể dùng bên trong khối CATCH.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Đúng hoàn toàn theo bảng đối chiếu tr. 49: THROW có severity cố định 16, mã lỗi >= 50000, bắt buộc dấu ; kết thúc lệnh đứng trước, và hỗ trợ re-throw lỗi gốc khi viết THROW; trong CATCH.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 46–49",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-01",
+      "chapter": "4B_AdvancedSQL",
+      "section": "1. Basic Syntax",
+      "topic": "Đoán kết quả vòng lặp WHILE + CONTINUE + BREAK (tr. 12)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "while",
+        "continue",
+        "break",
+        "trace-code"
+      ],
+      "prompt": {
+        "text": "Kết quả in ra của đoạn mã T-SQL sau (trích bài tập 'Guess the results' slide tr. 12) là gì?",
+        "code": {
+          "language": "sql",
+          "content": "DECLARE @num INT = 1;\nWHILE @num <= 10\nBEGIN\n  IF @num = 5\n  BEGIN\n    SET @num = @num + 1;\n    CONTINUE;\n  END\n  IF @num = 8\n  BEGIN\n    PRINT 'Loop stopped at number 8.';\n    BREAK;\n  END\n  PRINT 'Current number: ' + CAST(@num AS VARCHAR);\n  SET @num = @num + 1;\nEND"
+        },
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "In Current number: 1, 2, 3, 4, 5, 6, 7 rồi Loop stopped at number 8.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "In Current number: 1, 2, 3, 4, 6, 7 rồi Loop stopped at number 8.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "In Current number: 1, 2, 3, 4, 6, 7, 9, 10.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Rơi vào vòng lặp vô hạn tại số 5.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Các số 1, 2, 3, 4 được in bình thường. Khi @num = 5, code tăng @num lên 6 rồi CONTINUE nên không in số 5. Tiếp tục in 6 và 7. Khi @num = 8, in 'Loop stopped at number 8.' rồi BREAK thoát hẳn vòng lặp.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 12",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-02",
+      "chapter": "4B_AdvancedSQL",
+      "section": "1. Basic Syntax",
+      "topic": "Tính tổng số chẵn trong vòng lặp WHILE",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "while",
+        "trace-code",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Đoạn mã T-SQL sau in ra giá trị bao nhiêu? (Nhập một số nguyên)",
+        "code": {
+          "language": "sql",
+          "content": "DECLARE @i INT = 1, @s INT = 0;\nWHILE @i <= 6\nBEGIN\n  IF @i % 2 = 0 SET @s = @s + @i;\n  SET @i = @i + 1;\nEND\nPRINT @s;"
+        },
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "12"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Các số chẵn từ 1 đến 6 là 2, 4, 6. Tổng @s = 2 + 4 + 6 = 12.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 8–10",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-03",
+      "chapter": "4B_AdvancedSQL",
+      "section": "1. Basic Syntax",
+      "topic": "Bắt lỗi vòng lặp vô hạn do quên tăng biến trước CONTINUE",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "while",
+        "continue",
+        "error-detection"
+      ],
+      "prompt": {
+        "text": "Điều gì xảy ra nếu ta xóa dòng SET @num = @num + 1; bên trong nhánh IF @num = 5 của ví dụ trên?",
+        "code": {
+          "language": "sql",
+          "content": "DECLARE @num INT = 1;\nWHILE @num <= 10\nBEGIN\n  IF @num = 5 CONTINUE;\n  PRINT @num;\n  SET @num = @num + 1;\nEND"
+        },
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chương trình chạy bình thường và bỏ qua số 5.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Chương trình in 1, 2, 3, 4 rồi rơi vào vòng lặp vô hạn vì @num mãi bằng 5.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "SQL Server tự động tăng @num lên 6 khi gặp CONTINUE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Báo lỗi cú pháp biên dịch vì không được dùng CONTINUE trong WHILE.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Khi @num = 5, lệnh CONTINUE nhảy thẳng về kiểm tra điều kiện WHILE @num <= 10 mà bỏ qua dòng tăng biến ở cuối vòng lặp, khiến @num kẹt vĩnh viễn ở 5.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 11–12",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-04",
+      "chapter": "4B_AdvancedSQL",
+      "section": "1. Basic Syntax",
+      "topic": "Hành vi gán biến bằng SELECT khi truy vấn không trả về dòng nào",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "variables",
+        "set-vs-select",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Trong SQL Server, giả sử bảng Accounts không có tài khoản nào có AccID = 999. Sau khi chạy đoạn mã sau, biến @bal có giá trị là gì?",
+        "code": {
+          "language": "sql",
+          "content": "DECLARE @bal DECIMAL(12,2) = 500;\nSELECT @bal = Balance FROM Accounts WHERE AccID = 999;\nPRINT ISNULL(CAST(@bal AS VARCHAR), 'IS_NULL');"
+        },
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "500 (SELECT giữ nguyên giá trị cũ của biến khi không có dòng nào khớp).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "IS_NULL (SELECT luôn ghi đè biến thành NULL).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "0",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Báo lỗi thực thi vì WHERE không tìm thấy dòng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Khác biệt nổi tiếng trong T-SQL: nếu không có dòng nào trả về, lệnh SELECT @var = col giữ nguyên giá trị trước đó của biến (500), còn SET @var = (SELECT col ...) sẽ gán biến thành NULL.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 5–6",
+        "trapNote": "Nhớ cặp đối lập: SELECT giữ giá trị cũ; SET = (subquery rỗng) gán NULL."
+      }
+    },
+    {
+      "id": "4B-EX-05",
+      "chapter": "4B_AdvancedSQL",
+      "section": "2. Stored Procedure",
+      "topic": "Kết quả biến khi gọi thủ tục OUTPUT nhưng thiếu từ khóa OUTPUT",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "stored-procedure",
+        "output-param",
+        "bank-db"
+      ],
+      "prompt": {
+        "text": "Cho thủ tục lấy tổng số dư của khách hàng trên CSDL Ngân hàng. Đoạn mã gọi dưới đây sẽ in ra giá trị gì?",
+        "code": {
+          "language": "sql",
+          "content": "CREATE PROCEDURE usp_TotalBalance\n  @CustID INT, @Total DECIMAL(12,2) OUTPUT\nAS\n  SELECT @Total = SUM(Balance) FROM Accounts WHERE CustID = @CustID;\nGO\nDECLARE @ans DECIMAL(12,2) = 0;\nEXEC usp_TotalBalance @CustID = 1, @Total = @ans;\nPRINT @ans;"
+        },
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Tổng số dư thực tế của khách hàng CustID = 1.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "0 (vì thiếu từ khóa OUTPUT ở lệnh EXEC nên @ans không nhận được giá trị trả về).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "NULL",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Báo lỗi cú pháp không cho phép chạy EXEC.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Ở dòng EXEC usp_TotalBalance @CustID = 1, @Total = @ans;, người gọi quên ghi từ khóa OUTPUT nên giá trị tính được bên trong thủ tục không được truyền ngược ra ngoài, và @ans giữ nguyên 0.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 19–20",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-06",
+      "chapter": "4B_AdvancedSQL",
+      "section": "2. Stored Procedure",
+      "topic": "Tham số mặc định trong Stored Procedure (COMPANY)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "stored-procedure",
+        "default-param",
+        "company-db",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Trên CSDL COMPANY, hoàn thành dòng lệnh gọi thủ tục usp_GetEmpsByDept (@Dno INT = 5) để lấy nhân viên phòng số 4 (dùng tham số có tên):",
+        "code": {
+          "language": "sql",
+          "content": "EXEC usp_GetEmpsByDept ______;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "@Dno = 4",
+          "@Dno=4",
+          "4"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Gọi thủ tục kèm giá trị tham số có tên bằng @Dno = 4 (hoặc truyền theo vị trí là 4). Nếu không truyền gì, thủ tục sẽ dùng giá trị mặc định 5.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 16–17",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-07",
+      "chapter": "4B_AdvancedSQL",
+      "section": "2. Stored Procedure",
+      "topic": "Kiểm tra điều kiện chuyển tiền bằng Stored Procedure (BANKING)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "stored-procedure",
+        "bank-db",
+        "error-handling"
+      ],
+      "prompt": {
+        "text": "Trên CSDL Ngân hàng (BANKING), thủ tục usp_Withdraw rút tiền @Amt từ tài khoản @AccID cần đảm bảo số dư (Balance) không âm. Đoạn logic kiểm tra nào đúng khi đặt TRƯỚC lệnh UPDATE Accounts?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "IF (SELECT Balance FROM Accounts WHERE AccID = @AccID) < @Amt\nBEGIN\n  RAISERROR('Insufficient balance', 16, 1);\n  RETURN;\nEND"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "IF Balance < @Amt\n  ROLLBACK;"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "WHERE (SELECT Balance FROM Accounts WHERE AccID = @AccID) < @Amt\n  PRINT 'Insufficient balance';"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các phương án trên đều sai.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Phương án A lấy số dư hiện tại bằng subquery đơn trị, so sánh với @Amt; nếu không đủ thì báo lỗi severity 16 bằng RAISERROR và RETURN thoát khỏi thủ tục trước khi chạy UPDATE.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 8, 16, 38–40",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-08",
+      "chapter": "4B_AdvancedSQL",
+      "section": "2. Stored Procedure",
+      "topic": "Gọi lồng Stored Procedure (Nested call)",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "stored-procedure",
+        "nested-call"
+      ],
+      "prompt": {
+        "text": "Trong SQL Server, thủ tục usp_TransferMoney có thể gọi EXEC usp_Withdraw và EXEC usp_Deposit ngay trong thân của nó để tái sử dụng nghiệp vụ, miễn tổng độ sâu gọi lồng không vượt quá 32 cấp.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. Stored Procedure được phép gọi các Stored Procedure khác bằng EXEC, với giới hạn độ sâu lồng nhau tối đa là 32 cấp.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 21–22",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-09",
+      "chapter": "4B_AdvancedSQL",
+      "section": "3. Function",
+      "topic": "Bắt lỗi trong User-Defined Function (BANKING)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "function",
+        "error-detection",
+        "bank-db"
+      ],
+      "prompt": {
+        "text": "Xét các câu lệnh tạo Function trên CSDL Ngân hàng (BANKING). Câu lệnh nào THỰC THI ĐƯỢC mà không báo lỗi?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "CREATE FUNCTION dbo.fn_UpdateBal(@id INT, @x DECIMAL(10,2))\nRETURNS INT AS BEGIN\n  UPDATE Accounts SET Balance = Balance + @x WHERE AccID = @id;\n  RETURN 1;\nEND"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "CREATE FUNCTION dbo.fn_GetTotal(@id INT, @out DECIMAL(10,2) OUTPUT)\nRETURNS DECIMAL(10,2) AS BEGIN\n  SELECT @out = SUM(Balance) FROM Accounts WHERE CustID = @id;\n  RETURN @out;\nEND"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "CREATE FUNCTION dbo.fn_ActiveAccounts(@minBal DECIMAL(12,2))\nRETURNS TABLE AS\nRETURN (SELECT AccID, Balance FROM Accounts WHERE Balance >= @minBal AND Status = 'Active');"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": {
+            "language": "sql",
+            "content": "CREATE FUNCTION dbo.fn_RunProc(@id INT)\nRETURNS INT AS BEGIN\n  EXEC usp_Withdraw @id, 100;\n  RETURN 1;\nEND"
+          },
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Chỉ phương án C (Inline TVF chỉ đọc dữ liệu) hợp lệ. A lỗi vì UDF không được UPDATE bảng gốc; B lỗi vì UDF không hỗ trợ tham số OUTPUT; D lỗi vì UDF không được gọi EXEC Stored Procedure.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 24–25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-10",
+      "chapter": "4B_AdvancedSQL",
+      "section": "3. Function",
+      "topic": "Gọi Scalar Function trong SELECT trên COMPANY",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "function",
+        "scalar",
+        "company-db"
+      ],
+      "prompt": {
+        "text": "Giả sử đã tạo hàm dbo.fn_AnnualTax(@sal DECIMAL(10,2)) trả về thuế năm (10% × 12 × lương). Cách gọi nào sau đây HỢP LỆ trong SQL Server?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT Fname, Lname, dbo.fn_AnnualTax(Salary) AS Tax FROM Employee;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "SELECT Fname, Lname, fn_AnnualTax(Salary) AS Tax FROM Employee;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "SELECT * FROM dbo.fn_AnnualTax(Salary);",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "EXEC dbo.fn_AnnualTax FROM Employee;",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Scalar UDF được gọi trực tiếp trong mệnh đề SELECT (kèm tiền tố schema dbo.). Ý (b) thiếu schema dbo.; ý (c) dùng hàm vô hướng trong FROM (chỉ TVF mới dùng trong FROM); ý (d) sai cú pháp EXEC.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 24–25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-11",
+      "chapter": "4B_AdvancedSQL",
+      "section": "3. Function",
+      "topic": "Truy vấn Inline Table-Valued Function",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "function",
+        "tvf",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Điền từ khóa còn thiếu để hoàn thành Inline Table-Valued Function trả về các giao dịch của một tài khoản:\nCREATE FUNCTION dbo.fn_AccountTxns (@acc INT)\nRETURNS TABLE\nAS\n______ (SELECT * FROM Transactions WHERE AccID = @acc);",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "RETURN",
+          "return"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Inline TVF dùng mệnh đề RETURNS TABLE ở phần đầu và một câu lệnh RETURN (SELECT ...) duy nhất ở phần thân (không cần BEGIN...END).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-12",
+      "chapter": "4B_AdvancedSQL",
+      "section": "3. Function",
+      "topic": "Thay thế hàm không phải xóa trước",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "function",
+        "alter"
+      ],
+      "prompt": {
+        "text": "Để cập nhật logic của một Function đã tồn tại trong SQL Server (bảo toàn quyền đã cấp), nên dùng lệnh nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "UPDATE FUNCTION dbo.fn_Name ...",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "ALTER FUNCTION dbo.fn_Name ... (hoặc CREATE OR ALTER FUNCTION)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "MODIFY FUNCTION dbo.fn_Name ...",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "REDEFINE FUNCTION dbo.fn_Name ...",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "SQL Server dùng ALTER FUNCTION hoặc CREATE OR ALTER FUNCTION để sửa đổi định nghĩa hàm đã có.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-13",
+      "chapter": "4B_AdvancedSQL",
+      "section": "4. Trigger",
+      "topic": "Trigger ghi nhật ký kiểm toán (Auditing) trên BANKING",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "trigger",
+        "audit",
+        "bank-db",
+        "inserted",
+        "deleted"
+      ],
+      "prompt": {
+        "text": "Trên CSDL Ngân hàng, ta tạo AFTER UPDATE trigger trên bảng Accounts để ghi lại OldBalance và NewBalance vào AuditLogs. Truy vấn nào lấy ĐÚNG cặp (OldBalance, NewBalance) cho từng tài khoản bị thay đổi?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": {
+            "language": "sql",
+            "content": "INSERT INTO AuditLogs(AccID, OldBalance, NewBalance, ChangedAt)\nSELECT D.AccID, D.Balance, I.Balance, GETDATE()\nFROM   DELETED D JOIN INSERTED I ON D.AccID = I.AccID;"
+          },
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": {
+            "language": "sql",
+            "content": "INSERT INTO AuditLogs(AccID, OldBalance, NewBalance, ChangedAt)\nSELECT I.AccID, I.Balance, D.Balance, GETDATE()\nFROM   DELETED D JOIN INSERTED I ON D.AccID = I.AccID;"
+          },
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": {
+            "language": "sql",
+            "content": "INSERT INTO AuditLogs(AccID, OldBalance, NewBalance, ChangedAt)\nSELECT AccID, 0, Balance, GETDATE() FROM DELETED;"
+          },
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": {
+            "language": "sql",
+            "content": "INSERT INTO AuditLogs(AccID, OldBalance, NewBalance, ChangedAt)\nSELECT AccID, Balance, 0, GETDATE() FROM INSERTED;"
+          },
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Khi UPDATE, bảng ảo DELETED giữ số dư cũ (D.Balance = OldBalance) và INSERTED giữ số dư mới (I.Balance = NewBalance); kết hai bảng ảo theo khóa AccID xử lý đúng cả trường hợp UPDATE nhiều dòng cùng lúc.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 27, 29 (đối chiếu 4A_SQL.pdf tr. 101)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-14",
+      "chapter": "4B_AdvancedSQL",
+      "section": "4. Trigger",
+      "topic": "Xử lý Trigger tác động nhiều dòng (Multi-row trigger bug)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "trigger",
+        "multi-row",
+        "company-db",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Xét trigger Check_Dnumber trên slide tr. 31 dùng câu SELECT @dnum = Dnumber FROM INSERTED;. Nếu một lệnh INSERT chèn đồng thời 2 dòng: ('A', 15, '123456789') trước và ('B', 99, '987654321') sau, vấn đề tiềm ẩn là gì?",
+        "code": {
+          "language": "sql",
+          "content": "DECLARE @dnum INT;\nSELECT @dnum = Dnumber FROM INSERTED;\nIF (@dnum > 20 OR @dnum < 0)\nBEGIN RAISERROR('Invalid!', 16, 1); ROLLBACK; END;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Trigger chỉ kiểm tra 1 giá trị đơn cuối cùng gán vào @dnum nên có thể bỏ sót dòng vi phạm nếu dòng hợp lệ được đọc sau; cách đúng là dùng IF EXISTS (SELECT 1 FROM INSERTED WHERE Dnumber > 20 OR Dnumber < 0).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "SQL Server tự động chạy lại trigger riêng cho từng dòng trong câu INSERT.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Bảng INSERTED chỉ chứa tối đa 1 dòng duy nhất.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không có vấn đề gì vì Dnumber luôn nhỏ hơn 20.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Trong SQL Server, DML Trigger chạy một lần cho mỗi câu lệnh (statement-level), KHÔNG phải mỗi dòng! Nếu chèn nhiều dòng mà gán vào một biến vô hướng @dnum, chỉ một giá trị được kiểm tra nên rất dễ lọt lỗi.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 31",
+        "trapNote": "Kinh nghiệm sống còn khi viết Trigger SQL Server: luôn dùng tập hợp (EXISTS / JOIN) trên INSERTED và DELETED!"
+      }
+    },
+    {
+      "id": "4B-EX-15",
+      "chapter": "4B_AdvancedSQL",
+      "section": "4. Trigger",
+      "topic": "Thao tác xóa trigger trên bảng DEPARTMENT",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "trigger",
+        "drop",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Viết câu lệnh T-SQL (một dòng) để tạm thời TẮT (không xóa) trigger có tên Check_Dnumber trên bảng Department:",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "DISABLE TRIGGER Check_Dnumber ON Department;",
+          "DISABLE TRIGGER Check_Dnumber ON Department"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Tạm tắt trigger trên SQL Server bằng: DISABLE TRIGGER Check_Dnumber ON Department; (muốn bật lại dùng ENABLE TRIGGER).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 30",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-16",
+      "chapter": "4B_AdvancedSQL",
+      "section": "4. Trigger",
+      "topic": "Bảng ảo trong DELETE Trigger",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "trigger",
+        "deleted",
+        "inserted"
+      ],
+      "prompt": {
+        "text": "Trong một AFTER DELETE trigger trên bảng Transactions, bảng ảo INSERTED luôn rỗng còn bảng ảo DELETED chứa toàn bộ các dòng giao dịch vừa bị xóa.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng. Sự kiện DELETE không tạo dòng mới nào nên INSERTED rỗng và DELETED lưu tất cả các dòng bị xóa.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 29",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-17",
+      "chapter": "4B_AdvancedSQL",
+      "section": "5. Cursor",
+      "topic": "Bắt lỗi khai báo biến sai kiểu khi dùng Cursor trên COMPANY",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "cursor",
+        "company-db",
+        "error-detection"
+      ],
+      "prompt": {
+        "text": "Xét ví dụ Cursor trên slide tr. 36 chạy trên bảng EMPLOYEE của lược đồ COMPANY (trong đó cột Ssn kiểu CHAR(9)). Vấn đề gì có thể xảy ra ở dòng DECLARE @v_empID INT;?",
+        "code": {
+          "language": "sql",
+          "content": "DECLARE @v_empID INT, @v_name VARCHAR(50);\nDECLARE emp_cursor CURSOR FOR\n  SELECT Ssn, Fname FROM Employee;\nOPEN emp_cursor;\nFETCH NEXT FROM emp_cursor INTO @v_empID, @v_name;"
+        },
+        "images": [
+          {
+            "src": "assets/4A_SQL/company_schema.png",
+            "alt": "Lược đồ cơ sở dữ liệu COMPANY gồm 6 bảng và các khóa ngoại",
+            "caption": "Lược đồ cơ sở dữ liệu COMPANY"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Ssn kiểu CHAR(9) có thể chứa số 0 ở đầu hoặc giá trị không phù hợp kiểu INT; nên đổi @v_empID sang CHAR(9) để tránh mất số 0 đầu hoặc lỗi chuyển đổi kiểu.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Cursor không cho phép đọc cột Ssn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Bắt buộc phải viết FETCH FIRST thay vì FETCH NEXT.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không được phép khai báo 2 biến trong cùng một lệnh DECLARE.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Khai báo biến đích phải khớp kiểu dữ liệu với cột được SELECT vào Cursor; cột Ssn có kiểu CHAR(9) nên @v_empID nên là CHAR(9).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 36",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-18",
+      "chapter": "4B_AdvancedSQL",
+      "section": "5. Cursor",
+      "topic": "Vòng lặp Cursor thiếu FETCH NEXT cuối vòng",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "cursor",
+        "infinite-loop",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Nếu quên đặt câu lệnh FETCH NEXT FROM acc_cur INTO @id, @bal; ở CUỐI thân vòng lặp WHILE @@FETCH_STATUS = 0, chuyện gì xảy ra khi bảng Accounts có 5 dòng?",
+        "code": {
+          "language": "sql",
+          "content": "OPEN acc_cur;\nFETCH NEXT FROM acc_cur INTO @id, @bal;\nWHILE @@FETCH_STATUS = 0\nBEGIN\n  PRINT @id;\n  -- Quên FETCH NEXT ở đây!\nEND;"
+        },
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "In đúng 5 mã tài khoản rồi dừng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "In mã tài khoản đầu tiên vô hạn lần vì @@FETCH_STATUS mãi giữ giá trị 0.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Không in gì cả và thoát ngay.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Báo lỗi biên dịch.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Vì không có FETCH NEXT mới để dịch con trỏ sang dòng tiếp theo, @@FETCH_STATUS giữ nguyên bằng 0 từ lần FETCH trước vòng lặp nên in dòng đầu tiên mãi mãi.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 35–36",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-19",
+      "chapter": "4B_AdvancedSQL",
+      "section": "5. Cursor",
+      "topic": "Hoàn thiện lệnh giải phóng Cursor",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "cursor",
+        "deallocate",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Sau lệnh CLOSE emp_cursor;, điền từ khóa còn thiếu để xóa hoàn toàn định nghĩa con trỏ và giải phóng bộ nhớ:\n______ emp_cursor;",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/cursor_lifecycle.png",
+            "alt": "Sơ đồ vòng đời 5 bước của Cursor và giá trị @@FETCH_STATUS",
+            "caption": "Vòng đời Cursor & giá trị @@FETCH_STATUS"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "DEALLOCATE",
+          "deallocate"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Dùng DEALLOCATE <cursor_name>; sau CLOSE để giải phóng hoàn toàn tài nguyên con trỏ.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 34–35",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-20",
+      "chapter": "4B_AdvancedSQL",
+      "section": "5. Cursor",
+      "topic": "Chọn giải pháp Set-based thay cho Cursor",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "cursor",
+        "performance"
+      ],
+      "prompt": {
+        "text": "Trên bảng Accounts có 500.000 dòng, yêu cầu: \"Cộng thêm 1% lãi suất cho tất cả tài khoản có Status = 'Active'\". Giải pháp nào tốt hơn về hiệu năng?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng Cursor duyệt từng dòng để gọi UPDATE 500.000 lần.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Dùng một lệnh UPDATE theo tập hợp: UPDATE Accounts SET Balance = Balance * 1.01 WHERE Status = 'Active';",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Dùng WHILE lặp 500.000 lần với PRINT.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tạo 500.000 Scalar Function khác nhau.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "SQL được tối ưu cho xử lý tập hợp (set-based). Dùng Cursor duyệt 500.000 dòng rất chậm và tốn khóa tài nguyên so với một câu UPDATE duy nhất.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 32, 37",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-21",
+      "chapter": "4B_AdvancedSQL",
+      "section": "6. Error Handling",
+      "topic": "Đọc luồng thực thi TRY...CATCH khi có lỗi chia cho 0",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "try-catch",
+        "trace-code"
+      ],
+      "prompt": {
+        "text": "Đoạn mã T-SQL sau in ra những thông báo nào?",
+        "code": {
+          "language": "sql",
+          "content": "BEGIN TRY\n  PRINT 'Step 1';\n  SELECT 10 / 0;\n  PRINT 'Step 2';\nEND TRY\nBEGIN CATCH\n  PRINT 'Step 3: Error ' + CAST(ERROR_NUMBER() AS VARCHAR);\nEND CATCH;\nPRINT 'Step 4';"
+        },
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/try_catch_flow.png",
+            "alt": "Sơ đồ luồng xử lý lỗi TRY...CATCH và 6 hàm lỗi trong SQL Server",
+            "caption": "Luồng TRY...CATCH & 6 hàm thông tin lỗi"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Step 1 → Step 2 → Step 3 → Step 4.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Step 1 → Step 3: Error 8134 → Step 4 (bỏ qua Step 2).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Step 1 rồi dừng hẳn chương trình, không in Step 3 và Step 4.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Chỉ in Step 4.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Lỗi chia cho 0 (mã 8134, Severity 16) khiến luồng lập tức nhảy từ SELECT 10/0 xuống BEGIN CATCH (bỏ qua Step 2). Sau khi xử lý xong khối CATCH (không có THROW lại), chương trình tiếp tục chạy Step 4.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 41–45",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-22",
+      "chapter": "4B_AdvancedSQL",
+      "section": "6. Error Handling",
+      "topic": "Bắt lỗi cú pháp lệnh THROW (thiếu dấu ; phía trước)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "throw",
+        "syntax-error",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Câu lệnh T-SQL nào sau đây dùng THROW ĐÚNG cú pháp trong SQL Server?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "THROW 40000, 'Bad input', 1;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "DECLARE @x INT = 1\nTHROW 50001, 'Bad input', 1;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "DECLARE @x INT = 1;\nTHROW 50001, 'Bad input', 1;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "THROW 50001, 'Bad input', 16, 1;",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Ý (c) đúng: mã lỗi >= 50000, đúng 3 tham số (error_number, message, state), và câu lệnh ngay trước kết thúc bằng dấu chấm phẩy (;). Ý (a) lỗi mã < 50000; ý (b) thiếu dấu ; trước THROW; ý (d) thừa tham số severity (THROW cố định severity = 16).",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 46–49",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-23",
+      "chapter": "4B_AdvancedSQL",
+      "section": "6. Error Handling",
+      "topic": "Điền tùy chọn WITH của RAISERROR ghi log",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "raiserror",
+        "with-log",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Điền tùy chọn WITH bắt buộc khi gọi RAISERROR ở mức severity >= 20 để ghi lỗi vào SQL Server Error Log:\nRAISERROR ('Fatal issue', 21, 1) WITH ______;",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "LOG",
+          "log"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Với severity từ 20 đến 25 (fatal error), SQL Server bắt buộc phải kèm tùy chọn WITH LOG.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 40",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "4B-EX-24",
+      "chapter": "4B_AdvancedSQL",
+      "section": "6. Error Handling",
+      "topic": "Ném lại lỗi gốc (Re-throw) trong CATCH trên BANKING",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "try-catch",
+        "throw",
+        "bank-db"
+      ],
+      "prompt": {
+        "text": "Trong thủ tục chuyển tiền trên CSDL Ngân hàng (BANKING), khi khối CATCH hoàn tác giao dịch bằng ROLLBACK, câu lệnh nào giúp ném lại đúng lỗi gốc về cho ứng dụng gọi?",
+        "code": {
+          "language": "sql",
+          "content": "BEGIN CATCH\n  IF @@TRANCOUNT > 0 ROLLBACK;\n  -- Lệnh ném lại lỗi gốc:\nEND CATCH;"
+        },
+        "images": [
+          {
+            "src": "assets/4B_AdvancedSQL/bank_schema.png",
+            "alt": "Lược đồ CSDL Ngân hàng gồm BankCustomers, Accounts, Transactions, AuditLogs",
+            "caption": "Lược đồ CSDL Ngân hàng (BANKING)"
+          },
+          {
+            "src": "assets/4B_AdvancedSQL/try_catch_flow.png",
+            "alt": "Sơ đồ luồng xử lý lỗi TRY...CATCH và 6 hàm lỗi trong SQL Server",
+            "caption": "Luồng TRY...CATCH & 6 hàm thông tin lỗi"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "THROW;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "RAISERROR;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "RETURN ERROR_MESSAGE();",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "BREAK;",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Lệnh THROW; (không tham số) đặt bên trong khối CATCH sẽ ném lại đúng mã lỗi, thông điệp, severity và dòng gốc gây lỗi.",
+        "slideRef": "4B_AdvancedSQL.pdf tr. 47–49",
+        "trapNote": null
+      }
+    }
+  ]
+}

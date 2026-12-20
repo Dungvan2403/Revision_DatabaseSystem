@@ -1,0 +1,23 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\definecolor{hdr}{HTML}{1E3A5F}
+\definecolor{redbg}{HTML}{FEE2E2}
+\definecolor{ambbg}{HTML}{FEF3C7}
+\begin{document}
+\begin{tabular}{lcllcll}
+  \multicolumn{7}{c}{\textbf{\color{hdr}Bảng EMP\_DEPT (minh họa dị thường cập nhật)}} \\
+  \toprule
+  \textbf{Ename} & \textbf{\underline{Ssn}} & \textbf{Bdate} & \textbf{Address} & \textbf{Dnumber} & \cellcolor{redbg}\textbf{Dname} & \cellcolor{redbg}\textbf{Dmgr\_ssn} \\
+  \midrule
+  Smith, John B. & 123456789 & 1965-01-09 & Houston, TX & 5 & \cellcolor{redbg}Research & \cellcolor{redbg}333445555 \\
+  Wong, Franklin T. & 333445555 & 1955-12-08 & Houston, TX & 5 & \cellcolor{redbg}Research & \cellcolor{redbg}333445555 \\
+  Zelaya, Alicia J. & 999887777 & 1968-07-19 & Spring, TX & 4 & \cellcolor{redbg}Administration & \cellcolor{redbg}987654321 \\
+  Wallace, Jennifer S. & 987654321 & 1941-06-20 & Bellaire, TX & 4 & \cellcolor{redbg}Administration & \cellcolor{redbg}987654321 \\
+  \rowcolor{ambbg} Borg, James E. & 888665555 & 1937-11-10 & Houston, TX & 1 & Headquarters & 888665555 \\
+  \bottomrule
+\end{tabular}
+\end{document}

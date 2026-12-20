@@ -9,8 +9,14 @@ const SQL_KEYWORDS = new Set([
   'IN', 'EXISTS', 'ANY', 'SOME', 'ALL', 'DISTINCT', 'AS', 'LIKE', 'IS',
   'JOIN', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'OUTER', 'NATURAL', 'ON',
   'UNION', 'EXCEPT', 'INTERSECT', 'CASCADE', 'RESTRICT', 'ADD', 'COLUMN',
-  'FOR', 'AFTER', 'INSTEAD', 'OF', 'BEGIN', 'END', 'DECLARE', 'IF',
-  'RAISERROR', 'ROLLBACK', 'COMMIT', 'GRANT', 'REVOKE', 'TO', 'WITH', 'OPTION'
+  'FOR', 'AFTER', 'INSTEAD', 'OF', 'BEGIN', 'END', 'DECLARE', 'IF', 'ELSE',
+  'WHILE', 'BREAK', 'CONTINUE', 'PRINT', 'PROCEDURE', 'PROC', 'EXEC', 'EXECUTE',
+  'OUTPUT', 'OUT', 'FUNCTION', 'RETURNS', 'RETURN', 'CURSOR', 'OPEN', 'FETCH',
+  'NEXT', 'PRIOR', 'FIRST', 'LAST', 'CLOSE', 'DEALLOCATE', 'LOCAL', 'GLOBAL',
+  'STATIC', 'KEYSET', 'DYNAMIC', 'FAST_FORWARD', 'FORWARD_ONLY', 'SCROLL',
+  'TRY', 'CATCH', 'THROW', 'RAISERROR', 'ROLLBACK', 'COMMIT', 'TRANSACTION',
+  'TRAN', 'GRANT', 'REVOKE', 'TO', 'WITH', 'OPTION', 'GO', 'CASE', 'WHEN',
+  'THEN', 'NOCOUNT', 'BETWEEN', 'TOP', 'READONLY', 'DISABLE', 'ENABLE'
 ]);
 
 const SQL_TABLES = new Set([
@@ -21,9 +27,14 @@ const SQL_TABLES = new Set([
 ]);
 
 const SQL_FUNCS_TYPES = new Set([
-  'INT', 'INTEGER', 'SMALLINT', 'FLOAT', 'REAL', 'DOUBLE', 'PRECISION', 'DECIMAL',
-  'CHAR', 'CHARACTER', 'VARCHAR', 'BIT', 'BOOLEAN', 'DATE', 'TIME', 'TIMESTAMP',
-  'INTERVAL', 'COUNT', 'SUM', 'AVG', 'MAX', 'MIN', 'AVERAGE', 'CREATETAB'
+  'INT', 'INTEGER', 'SMALLINT', 'BIGINT', 'TINYINT', 'FLOAT', 'REAL', 'DOUBLE',
+  'PRECISION', 'DECIMAL', 'NUMERIC', 'MONEY', 'CHAR', 'CHARACTER', 'VARCHAR',
+  'NCHAR', 'NVARCHAR', 'BIT', 'BOOLEAN', 'DATE', 'TIME', 'DATETIME', 'DATETIME2',
+  'TIMESTAMP', 'INTERVAL', 'COUNT', 'SUM', 'AVG', 'MAX', 'MIN', 'AVERAGE',
+  'CREATETAB', 'YEAR', 'MONTH', 'DAY', 'GETDATE', 'DATEPART', 'DATEDIFF',
+  'ISNULL', 'COALESCE', 'CAST', 'CONVERT', 'CONCAT', 'LEN', 'UPPER', 'LOWER',
+  'ERROR_NUMBER', 'ERROR_SEVERITY', 'ERROR_STATE', 'ERROR_PROCEDURE', 'ERROR_LINE',
+  'ERROR_MESSAGE', 'XACT_STATE', 'FETCH_STATUS', 'ROWCOUNT', 'CURSOR_STATUS'
 ]);
 
 function escapeHtml(str) {
@@ -35,20 +46,22 @@ function escapeHtml(str) {
 
 export function highlightSQL(code) {
   if (!code) return '';
-  const tokenRegex = /(--[^\n]*)|('(?:''|[^'])*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+  const tokenRegex = /(--[^\n]*)|('(?:''|[^'])*')|(\b\d+(?:\.\d+)?\b)|(@@[A-Za-z_][A-Za-z0-9_]*)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
   let result = '';
   let lastIndex = 0;
   let match;
 
   while ((match = tokenRegex.exec(code)) !== null) {
     result += escapeHtml(code.slice(lastIndex, match.index));
-    const [full, cmt, str, num, word] = match;
+    const [full, cmt, str, num, sysvar, word] = match;
     if (cmt) {
       result += `<span class="sql-cmt">${escapeHtml(cmt)}</span>`;
     } else if (str) {
       result += `<span class="sql-str">${escapeHtml(str)}</span>`;
     } else if (num) {
       result += `<span class="sql-num">${escapeHtml(num)}</span>`;
+    } else if (sysvar) {
+      result += `<span class="sql-fn">${escapeHtml(sysvar)}</span>`;
     } else if (word) {
       const upper = word.toUpperCase();
       if (SQL_KEYWORDS.has(upper)) {

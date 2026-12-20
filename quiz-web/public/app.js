@@ -85,6 +85,33 @@ function saveAttempts() {
   }
 }
 
+const SESSION_KEY = 'co2013_quiz_session';
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveSession() {
+  if (!state.currentChapterId) return;
+  try {
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({
+        chapterId: state.currentChapterId,
+        filter: state.filter,
+        currentIndex: state.currentIndex
+      })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('co2013_quiz_theme', theme);
@@ -136,7 +163,7 @@ function renderChapterRail() {
   }
 }
 
-async function loadChapter(chapterId) {
+async function loadChapter(chapterId, restoredIndex = 0) {
   state.currentChapterId = chapterId;
   renderChapterRail();
   el.questionBadge.textContent = 'Đang tải...';
@@ -149,13 +176,13 @@ async function loadChapter(chapterId) {
     state.attempts = loadAttempts(chapterId);
     state.shuffled = false;
     el.shuffleBtn.classList.remove('active');
-    applyFilter(state.filter);
+    applyFilter(state.filter, restoredIndex);
   } catch (err) {
     el.questionText.textContent = `Lỗi tải dữ liệu chương ${chapterId}: ${err.message}`;
   }
 }
 
-function applyFilter(filterName) {
+function applyFilter(filterName, targetIndex = 0) {
   state.filter = filterName;
   document.querySelectorAll('.filter-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.filter === filterName);
@@ -172,7 +199,9 @@ function applyFilter(filterName) {
     }
   }
   state.filteredQuestions = list;
-  state.currentIndex = 0;
+  const maxIdx = Math.max(0, list.length - 1);
+  state.currentIndex = Math.min(Math.max(0, Number(targetIndex) || 0), maxIdx);
+  saveSession();
   resetDraft();
   renderCurrentQuestion();
 }
@@ -778,6 +807,7 @@ function submitCurrentDraft() {
 function goPrev() {
   if (state.currentIndex > 0) {
     state.currentIndex -= 1;
+    saveSession();
     resetDraft();
     renderCurrentQuestion();
   }
@@ -786,6 +816,7 @@ function goPrev() {
 function goNext() {
   if (state.currentIndex < state.filteredQuestions.length - 1) {
     state.currentIndex += 1;
+    saveSession();
     resetDraft();
     renderCurrentQuestion();
   }
@@ -810,7 +841,9 @@ el.resetProgressBtn.addEventListener('click', () => {
   if (!state.currentChapterId) return;
   if (!window.confirm('Xóa toàn bộ tiến độ làm bài của chương này để làm lại từ đầu?')) return;
   state.attempts = {};
+  state.currentIndex = 0;
   saveAttempts();
+  saveSession();
   resetDraft();
   renderCurrentQuestion();
 });
@@ -852,6 +885,7 @@ document.addEventListener('keydown', (e) => {
 async function init() {
   const savedTheme = localStorage.getItem('co2013_quiz_theme') || 'light';
   applyTheme(savedTheme);
+  const savedSession = loadSession();
 
   try {
     const res = await fetch('/api/chapters');
@@ -860,9 +894,16 @@ async function init() {
     state.chapters = data.chapters || [];
     renderChapterRail();
 
-    const firstReady = state.chapters.find((c) => c.status === 'ready');
-    if (firstReady) {
-      await loadChapter(firstReady.id);
+    const savedChapter = state.chapters.find(
+      (c) => c.id === savedSession.chapterId && c.status === 'ready'
+    );
+    const targetChapter = savedChapter || state.chapters.find((c) => c.status === 'ready');
+    if (targetChapter) {
+      if (['all', 'theory', 'exercise'].includes(savedSession.filter)) {
+        state.filter = savedSession.filter;
+      }
+      const startIndex = savedChapter ? savedSession.currentIndex : 0;
+      await loadChapter(targetChapter.id, startIndex);
     }
   } catch (err) {
     el.questionText.textContent = `Lỗi khởi tạo ứng dụng: ${err.message}`;

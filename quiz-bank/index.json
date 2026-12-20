@@ -10,11 +10,30 @@
       "sourceSummary": "../slide/summaries/4A_SQL.pdf",
       "status": "ready",
       "questionCount": 70
+    },
+    {
+      "id": "4B_AdvancedSQL",
+      "title": "4B: Advanced SQL (T-SQL: Biến, Vòng lặp, SP, Function, Trigger, Cursor, Error Handling)",
+      "file": "data/4B_AdvancedSQL.json",
+      "sourceSummary": "../slide/summaries/4B_AdvancedSQL.pdf",
+      "status": "ready",
+      "questionCount": 44
+    },
+    {
+      "id": "5_Normalization",
+      "title": "5: Normalization (Tiêu chí thiết kế, Phụ thuộc hàm, 1NF–BCNF, Thuật toán phân rã)",
+      "file": "data/5_Normalization.json",
+      "sourceSummary": "../slide/summaries/5_Normalization.pdf",
+      "status": "ready",
+      "questionCount": 54
     }
   ],
   "plannedChapters": [
-    "4B_AdvancedSQL",
-    "5_Normalization",
+    "1_DatabaseSystem_Overview",
+    "2A_EntityRelationshipModel",
+    "2B_EERD",
+    "3A_RelationalDataModelAndRelationalMapping",
+    "3B_RelationaAlgebra",
     "6_DataStorageIndexingStructures",
     "7_DatabaseSecurity"
   ]

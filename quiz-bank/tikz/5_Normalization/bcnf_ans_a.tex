@@ -1,0 +1,17 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usepackage{xcolor}
+\definecolor{bdr}{HTML}{334155}
+\definecolor{bg}{HTML}{F8FAFC}
+\begin{document}
+\begin{tikzpicture}[font=\small, cell/.style={draw=bdr, fill=bg, minimum height=0.6cm, minimum width=0.8cm, anchor=west}]
+  \node[font=\bfseries, anchor=east] at (-0.15, 0) {R1:};
+  \node[cell] (a1) at (0,0) {\underline{A}}; \node[cell] at (a1.east) {B};
+  \node[font=\bfseries, anchor=east] at (-0.15, -0.9) {R2:};
+  \node[cell] (b1) at (0,-0.9) {\underline{C}}; \node[cell] at (b1.east) {D};
+  \node[font=\bfseries, anchor=east] at (-0.15, -1.8) {R3:};
+  \node[cell] (c1) at (0,-1.8) {\underline{A}}; \node[cell] (c2) at (c1.east) {C}; \node[cell] (c3) at (c2.east) {E}; \node[cell] at (c3.east) {\underline{F}};
+\end{tikzpicture}
+\end{document}

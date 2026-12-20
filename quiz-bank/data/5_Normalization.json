@@ -1,0 +1,2504 @@
+{
+  "chapter": "5_Normalization",
+  "title": "5: Normalization (Tiêu chí thiết kế, Phụ thuộc hàm, 1NF–BCNF, Thuật toán phân rã)",
+  "sourceSummary": "../slide/summaries/5_Normalization.pdf",
+  "sourceSlides": [
+    "../slide/5_Normalization.pdf"
+  ],
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "5-TH-01",
+      "chapter": "5_Normalization",
+      "section": "1. Introduction",
+      "topic": "Dị thường dữ liệu (Update anomalies) phát sinh từ đâu",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "anomalies",
+        "redundancy"
+      ],
+      "prompt": {
+        "text": "Chọn phát biểu ĐÚNG nhất về kỳ dị dữ liệu (update anomalies) trong thiết kế cơ sở dữ liệu quan hệ:",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Kỳ dị dữ liệu phát sinh từ việc cho phép giá trị NULL trong các quan hệ.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Kỳ dị dữ liệu phát sinh từ sự dư thừa dữ liệu (redundancy) trong các quan hệ.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Kỳ dị dữ liệu chỉ xuất hiện khi chạy câu lệnh SELECT, không xảy ra với INSERT/UPDATE/DELETE.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Kỳ dị dữ liệu chỉ gồm duy nhất 1 loại là dị thường xóa (deletion anomaly).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Dư thừa thông tin (trộn nhiều thực thể vào 1 bảng như EMP_DEPT) là nguyên nhân trực tiếp sinh ra 3 loại dị thường cập nhật: modification, deletion và insertion anomalies.",
+        "slideRef": "5_Normalization.pdf tr. 7–10 (và Câu 2 Online Test Database Design Guidelines)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-02",
+      "chapter": "5_Normalization",
+      "section": "1. Introduction",
+      "topic": "Ba cách hiểu giá trị NULL",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "easy",
+      "tags": [
+        "null",
+        "guideline-3",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Theo slide chương 5, giá trị NULL trong một bộ dữ liệu có thể mang những cách hiểu nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Thuộc tính đó không áp dụng cho bộ dữ liệu này (does not apply).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Giá trị của thuộc tính đối với bộ này chưa biết (unknown).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Giá trị đã biết nhưng tạm vắng mặt vì chưa kịp ghi nhận.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Mọi thiết kế CSDL quan hệ tốt bắt buộc cấm tuyệt đối 100% giá trị NULL ở mọi cột.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Ba ý (a), (b), (c) là 3 cách hiểu NULL trên slide tr. 11. Ý (d) sai vì guideline 3 chỉ yêu cầu hạn chế/giảm thiểu NULL (chỉ dùng cho ngoại lệ), không cấm tuyệt đối.",
+        "slideRef": "5_Normalization.pdf tr. 11",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-03",
+      "chapter": "5_Normalization",
+      "section": "1. Introduction",
+      "topic": "Cách tránh sinh bộ dữ liệu giả (Spurious tuples)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "spurious-tuples",
+        "guideline-4"
+      ],
+      "prompt": {
+        "text": "Trường hợp nào giúp kết quả thiết kế cơ sở dữ liệu quan hệ KHÔNG phát sinh bộ giả (spurious tuples) khi kết các quan hệ với nhau?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Kết các quan hệ thông qua điều kiện bằng trên các cặp thuộc tính là khóa chính – khóa ngoại (PK–FK).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Kết các quan hệ thông qua các thuộc tính không phải khóa (như Plocation trong EMP_LOCS và EMP_PROJ1).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Cấm hoàn toàn phép JOIN trong mọi câu truy vấn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Luôn thêm ít nhất 1 cột NULL vào mỗi bảng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Guideline 4 khẳng định phải thiết kế các lược đồ để kết nhau bằng điều kiện bằng trên các cặp thuộc tính khóa chính – khóa ngoại (PK–FK).",
+        "slideRef": "5_Normalization.pdf tr. 12–14 (và Câu 3 Online Test Database Design Guidelines)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-04",
+      "chapter": "5_Normalization",
+      "section": "1. Introduction",
+      "topic": "Bốn tiêu chí thiết kế không chính thức",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "guidelines",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi tiêu chí thiết kế quan hệ ở cột trái với đúng mục tiêu/vấn đề cần tránh ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "Semantics of attributes",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "Reducing redundancy",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "Reducing NULL values",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "Disallowing spurious tuples",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Tránh lãng phí lưu trữ và rắc rối với JOIN / hàm tổng hợp",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Tránh sinh dữ liệu sai sự thật khi JOIN hai bảng",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Không trộn lẫn thuộc tính của nhiều thực thể/mối liên kết khác nhau",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "Tránh ba dị thường modification, deletion, insertion",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R4",
+        "L3": "R1",
+        "L4": "R2"
+      },
+      "explanation": {
+        "text": "Khớp trực tiếp 4 tiêu chí thiết kế không chính thức (informal design guidelines) được giới thiệu ở slide tr. 5–14.",
+        "slideRef": "5_Normalization.pdf tr. 5–14",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-05",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Bản chất ngữ nghĩa của Phụ thuộc hàm (FD)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "fd",
+        "semantics",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Ta có thể khẳng định chắc chắn một phụ thuộc hàm X → Y luôn đúng trên lược đồ R chỉ bằng cách quan sát một bảng dữ liệu mẫu r(R) tại một thời điểm duy nhất.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai. FD là tính chất ngữ nghĩa (semantic property) của thế giới thực; từ một bảng mẫu ta chỉ có thể BÁC BỎ một FD (khi tìm thấy cặp dòng phản ví dụ t1[X]=t2[X] nhưng t1[Y]≠t2[Y]), chứ không thể chứng minh nó luôn đúng cho mọi dữ liệu tương lai.",
+        "slideRef": "5_Normalization.pdf tr. 19–22",
+        "trapNote": "Câu bẫy rất hay thi: bảng mẫu chỉ chứng minh FD SAI, không chứng minh FD luôn ĐÚNG."
+      }
+    },
+    {
+      "id": "5-TH-06",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Ba tiên đề Armstrong và 3 luật suy diễn phụ",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "armstrong",
+        "inference-rules",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi luật suy diễn phụ thuộc hàm (IR1–IR6) ở cột trái với đúng công thức biểu diễn ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "Reflexivity (Phản xạ - IR1)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "Augmentation (Tăng trưởng - IR2)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "Transitivity (Bắc cầu - IR3)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "Pseudotransitivity (Giả bắc cầu - IR6)",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "{X → Y, Y → Z} ⊨ X → Z",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Nếu Y ⊆ X thì X → Y",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "{X → Y, WY → Z} ⊨ WX → Z",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "{X → Y} ⊨ XZ → YZ",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R2",
+        "L2": "R4",
+        "L3": "R1",
+        "L4": "R3"
+      },
+      "explanation": {
+        "text": "Khớp đúng 3 tiên đề Armstrong (IR1–IR3) và luật giả bắc cầu IR6 trên slide tr. 24–28.",
+        "slideRef": "5_Normalization.pdf tr. 24–28",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-07",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Bẫy phân rã vế trái của FD",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "fd",
+        "armstrong",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Từ một phụ thuộc hàm XY → Z, theo luật phân rã (Decomposition rule) ta luôn suy ra được X → Z và Y → Z.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! Luật phân rã (IR4) chỉ tách được VẾ PHẢI (từ X → YZ suy ra X → Y và X → Z), tuyệt đối KHÔNG được tách vế trái.",
+        "slideRef": "5_Normalization.pdf tr. 27–28",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-08",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Ứng dụng của bao đóng thuộc tính X+",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "easy",
+      "tags": [
+        "closure",
+        "fd",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Bao đóng thuộc tính X+ đối với tập phụ thuộc hàm F dùng trực tiếp để giải quyết những bài toán nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra phụ thuộc hàm X → Y có suy diễn được từ F hay không (Y ⊆ X+).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Kiểm tra X có phải là siêu khóa của R hay không (X+ = R).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Kiểm tra hai tập FD E và F có tương đương nhau không (F ⊆ E+ và E ⊆ F+).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tính số lượng dòng thực tế đang lưu trữ trong bảng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "X+ giải quyết các bài toán suy diễn FD, kiểm tra siêu khóa/khóa dự tuyển và kiểm tra phủ/tương đương hai tập FD. Nó không liên quan số dòng dữ liệu vật lý.",
+        "slideRef": "5_Normalization.pdf tr. 33–38",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-09",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Ba điều kiện của Phủ tối thiểu (Minimal Cover)",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "minimal-cover",
+        "fd",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Tập phụ thuộc hàm F là một phủ tối thiểu (minimal cover) nếu thỏa mãn đồng thời các điều kiện nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi FD trong F đều có vế phải chỉ gồm đúng 1 thuộc tính (dạng X → A).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Không tồn tại phụ thuộc hàm nào dư thừa trong F.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Không tồn tại thuộc tính nào dư thừa ở vế trái của bất kỳ FD nào trong F.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Mọi FD trong F đều phải có vế trái chỉ gồm đúng 1 thuộc tính.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Phủ tối thiểu yêu cầu vế phải đơn (X → A), không có FD dư thừa và không có thuộc tính thừa ở vế trái (tr. 39–40). Vế trái hoàn toàn có thể gồm nhiều thuộc tính (ví dụ ACD → I).",
+        "slideRef": "5_Normalization.pdf tr. 39–42",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-10",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Định nghĩa phụ thuộc hàm tầm thường (Trivial FD)",
+      "category": "theory",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "fd",
+        "trivial-fd",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Điền tên luật phản xạ trong 3 tiên đề Armstrong (IR1, tiếng Việt hoặc tiếng Anh): nếu Y ⊆ X thì X → Y được gọi là phụ thuộc hàm gì (tầm thường / trivial)?",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "tầm thường",
+          "trivial",
+          "trivial fd",
+          "phụ thuộc hàm tầm thường"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Theo IR1 (Reflexivity), mọi FD có dạng X → Y với Y ⊆ X là phụ thuộc hàm tầm thường (trivial FD).",
+        "slideRef": "5_Normalization.pdf tr. 24–25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-11",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Bẫy: 2NF giải quyết indirect dependency?",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "2nf",
+        "3nf",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Phát biểu sau đúng hay sai: \"2NF giải quyết phụ thuộc hàm gián tiếp/bắc cầu (2NF solves indirect dependency).\"",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/nf_hierarchy.png",
+            "alt": "Sơ đồ bao hàm BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF",
+            "caption": "Hệ thống cấp bậc các dạng chuẩn"
+          }
+        ]
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! 2NF giải quyết phụ thuộc hàm bộ phận (partial dependency); chính 3NF mới giải quyết phụ thuộc hàm gián tiếp/bắc cầu (indirect/transitive dependency).",
+        "slideRef": "5_Normalization.pdf tr. 53–57 (và Câu 3 FD & Normalization QUIZ)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-12",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Bẫy: 3NF có cần đạt 2NF không?",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "2nf",
+        "3nf",
+        "hierarchy",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Phát biểu sau đúng hay sai: \"Một quan hệ đạt chuẩn 3NF thì không cần thiết phải đạt chuẩn 2NF (A 3NF relation needs not to be in 2NF).\"",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/nf_hierarchy.png",
+            "alt": "Sơ đồ bao hàm BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF",
+            "caption": "Hệ thống cấp bậc các dạng chuẩn"
+          }
+        ]
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! Chuỗi bao hàm chặt là BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF, nên mọi quan hệ đạt 3NF bắt buộc phải đạt 2NF và 1NF trước.",
+        "slideRef": "5_Normalization.pdf tr. 58 (và Câu 5 FD & Normalization QUIZ)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-13",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Mọi quan hệ có đúng 2 thuộc tính luôn đạt BCNF",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "bcnf",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Phát biểu sau đúng hay sai: \"Mọi quan hệ chỉ có đúng hai thuộc tính (và tuân thủ mô hình dữ liệu quan hệ 1NF) đều chắc chắn đạt chuẩn BCNF.\"",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Với R(A, B), chỉ có thể có các FD không tầm thường A → B, B → A hoặc không có FD nào: trong mọi trường hợp vế trái đều là khóa dự tuyển (siêu khóa) của R nên R luôn đạt BCNF.",
+        "slideRef": "5_Normalization.pdf tr. 68 (và Câu 6 FD & Normalization QUIZ)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-14",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Chọn phát biểu ĐÚNG về quá trình chuẩn hóa (phong cách BKEL)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "normalization",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Chọn phát biểu ĐÚNG về quá trình chuẩn hóa (Normalization):",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chuẩn hóa là một hoạt động trong thiết kế cơ sở dữ liệu do người thiết kế thực hiện.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Chuẩn hóa có thể làm số lượng quan hệ tăng lên sau khi phân rã.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chuẩn hóa giúp giảm thiểu dư thừa dữ liệu và từ đó giảm thiểu kỳ dị dữ liệu.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các phát biểu đã cho đều sai.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các phát biểu (a), (b), (c) đều đúng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "e",
+      "explanation": {
+        "text": "Cả 3 đặc điểm (a), (b), (c) đều đúng hoàn toàn theo bài giảng và Câu 1 đề Online Test for Normal Forms (CO2013).",
+        "slideRef": "5_Normalization.pdf tr. 43–46 (và Câu 1 Online Test Normal Forms)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-15",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Tổng hợp các tính chất của 1NF, 2NF, 3NF, BCNF (phong cách BKEL)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "1nf",
+        "2nf",
+        "3nf",
+        "bcnf",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Chọn phát biểu ĐÚNG về các dạng chuẩn:",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/nf_hierarchy.png",
+            "alt": "Sơ đồ bao hàm BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF",
+            "caption": "Hệ thống cấp bậc các dạng chuẩn"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Nếu quan hệ không ở dạng chuẩn 2 thì không cần kiểm tra xem nó có ở dạng chuẩn 3 hay BCNF.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Quan hệ chỉ có khóa gồm 1 thuộc tính (và đã đạt 1NF) chắc chắn đạt dạng chuẩn 2.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Quan hệ được định nghĩa đúng theo mô hình dữ liệu quan hệ chắc chắn ở dạng chuẩn 1.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các phát biểu (a), (b), (c) đều đúng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các phát biểu đã cho đều sai.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "text": "Cả 3 phát biểu đều đúng vì: BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF; khóa 1 thuộc tính không thể có tập con thực sự khác rỗng nên không thể có phụ thuộc bộ phận; mô hình quan hệ chỉ cho phép giá trị nguyên tử (1NF).",
+        "slideRef": "5_Normalization.pdf tr. 47–61 (và Câu 2 Online Test Normal Forms)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-16",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Định nghĩa thuộc tính khóa (Prime attribute)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "prime-attribute",
+        "candidate-key"
+      ],
+      "prompt": {
+        "text": "Một thuộc tính A được gọi là thuộc tính khóa (prime attribute) của lược đồ R khi nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi A là khóa ngoại tham chiếu sang bảng khác.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Khi A nằm trong ít nhất một khóa dự tuyển (candidate key) của R.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Khi A chỉ nằm trong khóa chính đã chọn, không tính các khóa dự tuyển khác.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Khi A không bao giờ nhận giá trị số.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Thuộc tính khóa (prime attribute) là thành viên của BẤT KỲ khóa dự tuyển (candidate key) nào của R, không chỉ riêng primary key.",
+        "slideRef": "5_Normalization.pdf tr. 44–45",
+        "trapNote": "Đừng quên xét TẤT CẢ các candidate key khi xác định prime/nonprime attribute!"
+      }
+    },
+    {
+      "id": "5-TH-17",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Ngoại lệ của 3NF khi Y là Candidate Key (tr. 58)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "3nf",
+        "transitive",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Xét EMP(SSN, Emp#, Salary) với SSN → Emp# và Emp# → Salary, trong đó cả SSN và Emp# đều là khóa dự tuyển. Quan hệ EMP vẫn đạt chuẩn 3NF.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Theo lưu ý slide tr. 58, chuỗi X → Y → Z chỉ vi phạm 3NF khi Y KHÔNG phải là một khóa dự tuyển. Ở đây Emp# là candidate key nên EMP hoàn toàn đạt 3NF (và đạt luôn BCNF).",
+        "slideRef": "5_Normalization.pdf tr. 58",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-18",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Khác biệt cốt lõi giữa 3NF và BCNF",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "3nf",
+        "bcnf"
+      ],
+      "prompt": {
+        "text": "Điểm khác biệt chính xác nhất giữa định nghĩa tổng quát của 3NF và BCNF (với mọi FD không tầm thường X → A) là gì?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/nf_hierarchy.png",
+            "alt": "Sơ đồ bao hàm BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF",
+            "caption": "Hệ thống cấp bậc các dạng chuẩn"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "3NF cho phép (X là siêu khóa HOẶC A là thuộc tính khóa), còn BCNF bắt buộc X phải là siêu khóa (bỏ ngoại lệ A là thuộc tính khóa).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "BCNF cho phép A là thuộc tính khóa, còn 3NF thì không.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "3NF nghiêm ngặt hơn BCNF.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Hai dạng chuẩn này hoàn toàn giống hệt nhau trong mọi trường hợp.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "BCNF bỏ điều kiện ngoại lệ 'A là prime attribute' của 3NF, do đó BCNF chặt hơn 3NF (mọi BCNF đều là 3NF nhưng không phải mọi 3NF đều là BCNF).",
+        "slideRef": "5_Normalization.pdf tr. 68–69",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-19",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Ghép cặp các dạng chuẩn với loại phụ thuộc cần khử",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "1nf",
+        "2nf",
+        "3nf",
+        "bcnf",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi dạng chuẩn ở cột trái với đúng đặc trưng cốt lõi của nó ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "1NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "2NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "3NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "BCNF",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Mọi FD không tầm thường X → A đều có X là siêu khóa",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Cấm thuộc tính đa trị và quan hệ lồng nhau",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Loại bỏ phụ thuộc hàm bắc cầu của thuộc tính không khóa",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "Loại bỏ phụ thuộc hàm bộ phận của thuộc tính không khóa",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R2",
+        "L2": "R4",
+        "L3": "R3",
+        "L4": "R1"
+      },
+      "explanation": {
+        "text": "Khớp trực tiếp định nghĩa 4 dạng chuẩn trên slide tr. 47–68.",
+        "slideRef": "5_Normalization.pdf tr. 47–68",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-20",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Tính chất đảm bảo của thuật toán 3NF vs BCNF",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "3nf-algo",
+        "bcnf-algo",
+        "lossless",
+        "dependency-preservation"
+      ],
+      "prompt": {
+        "text": "Phát biểu nào sau đây ĐÚNG về hai tính chất Lossless Join (kết không mất mát) và Dependency Preservation (bảo toàn FD) của thuật toán phân rã 3NF và BCNF?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Thuật toán 3NF luôn đảm bảo cả Lossless Join lẫn Dependency Preservation; thuật toán BCNF luôn đảm bảo Lossless Join nhưng không phải lúc nào cũng bảo toàn được mọi FD.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Thuật toán BCNF luôn bảo toàn mọi FD nhưng có thể làm mất thông tin (lossy join).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Cả 3NF lẫn BCNF đều không thể đảm bảo Lossless Join.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Thuật toán 3NF không bao giờ cần bước thêm khóa dự tuyển.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Đúng theo định lý chuẩn hóa: luôn tồn tại phân rã 3NF vừa lossless join vừa bảo toàn FD (Algorithm 1 tr. 79); còn phân rã BCNF luôn lossless join (Algorithm 2 tr. 83) nhưng đôi khi mất FD (như mất FD2 ở LOTS1A).",
+        "slideRef": "5_Normalization.pdf tr. 69, 79–84",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-21",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Điều kiện kiểm tra Lossless Join nhị phân",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "lossless-join"
+      ],
+      "prompt": {
+        "text": "Một phép phân rã lược đồ R thành hai bảng con R1 và R2 là kết nối không mất mát (lossless join) khi và chỉ khi (R1 ∩ R2) → (R1 − R2) hoặc (R1 ∩ R2) → (R2 − R1) thuộc F+.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Nói cách khác, phần thuộc tính chung (R1 ∩ R2) phải là siêu khóa của ít nhất một trong hai bảng R1 hoặc R2.",
+        "slideRef": "5_Normalization.pdf tr. 75–77",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-22",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Bước 3 của thuật toán tổng hợp 3NF",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "3nf-algo",
+        "lossless-join"
+      ],
+      "prompt": {
+        "text": "Trong thuật toán phân rã 3NF (Algorithm 1), tại sao ta phải bổ sung thêm một lược đồ chỉ chứa đúng một khóa dự tuyển của R nếu chưa có lược đồ nào chứa trọn khóa dự tuyển?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Để đảm bảo phép phân rã đạt tính chất kết nối không mất mát thông tin (lossless join).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Để cố tình tạo thêm dư thừa dữ liệu.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Để chuyển từ 3NF lên 4NF.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Để giảm số lượng bảng về đúng 1 bảng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Bước 2 (gom theo vế trái phủ tối thiểu) đảm bảo bảo toàn FD; bước 3 (đảm bảo ít nhất 1 bảng chứa khóa dự tuyển của R) chính là bước đảm bảo tính lossless join!",
+        "slideRef": "5_Normalization.pdf tr. 79–82",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-23",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Quy tắc tách trong thuật toán BCNF",
+      "category": "theory",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "bcnf-algo",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Trong thuật toán phân rã BCNF, khi lược đồ Q vi phạm BCNF do phụ thuộc hàm X → Y (X không là siêu khóa của Q), Q được thay thế bằng hai lược đồ (X ∪ Y) và (______)?",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "Q - Y",
+          "Q-Y",
+          "Q − Y",
+          "Q−Y"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Theo Algorithm tr. 83: thay Q trong D bằng hai lược đồ (Q − Y) và (X ∪ Y).",
+        "slideRef": "5_Normalization.pdf tr. 83",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-TH-24",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "FD bị mất khi phân rã LOTS1A về BCNF",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "bcnf",
+        "dependency-preservation",
+        "lots"
+      ],
+      "prompt": {
+        "text": "Khi phân rã LOTS1A(Property_id#, County_name, Lot#, Area) với thêm FD5: Area → County_name thành LOTS1AX(Property_id#, Area, Lot#) và LOTS1AY(Area, County_name), ta vẫn bảo toàn được đầy đủ phụ thuộc hàm FD2: {County_name, Lot#} → {Property_id#, Area}.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! Vì County_name và Lot# bị tách sang hai bảng khác nhau nên FD2 bị mất (không kiểm tra được trên từng bảng đơn mà phải JOIN).",
+        "slideRef": "5_Normalization.pdf tr. 69, 84",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-01",
+      "chapter": "5_Normalization",
+      "section": "1. Introduction",
+      "topic": "Nhận diện dị thường xóa (Deletion anomaly) trên EMP_DEPT",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "anomalies",
+        "deletion"
+      ],
+      "prompt": {
+        "text": "Quan sát bảng EMP_DEPT trong hình. Nếu nhân viên 'Borg, James E.' (dòng màu vàng) nghỉ việc và ta xóa bộ dữ liệu của ông ấy khỏi EMP_DEPT, loại dị thường nào xảy ra?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/emp_dept_anomaly.png",
+            "alt": "Bảng EMP_DEPT minh họa lặp dữ liệu phòng ban và dòng duy nhất của phòng số 1",
+            "caption": "Bảng EMP_DEPT (minh họa dư thừa & dị thường cập nhật)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Dị thường xóa (Deletion anomaly): làm mất luôn thông tin phòng ban số 1 (tên 'Headquarters' và trưởng phòng).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Dị thường chèn (Insertion anomaly).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Sinh bộ giả (Spurious tuples).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không có dị thường nào xảy ra.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Borg là nhân viên duy nhất thuộc phòng số 1 trong EMP_DEPT, nên xóa dòng của Borg làm mất toàn bộ thông tin về phòng 1 (tr. 9).",
+        "slideRef": "5_Normalization.pdf tr. 9",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-02",
+      "chapter": "5_Normalization",
+      "section": "1. Introduction",
+      "topic": "Nhận diện dị thường sửa đổi (Modification anomaly)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "anomalies",
+        "modification"
+      ],
+      "prompt": {
+        "text": "Trên bảng EMP_DEPT, nếu phòng số 5 đổi trưởng phòng từ '333445555' sang '123456789' nhưng người nhập liệu chỉ sửa dòng của Smith mà quên sửa dòng của Wong, vấn đề gì xảy ra?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/emp_dept_anomaly.png",
+            "alt": "Bảng EMP_DEPT minh họa lặp dữ liệu phòng ban và dòng duy nhất của phòng số 1",
+            "caption": "Bảng EMP_DEPT (minh họa dư thừa & dị thường cập nhật)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Dị thường sửa đổi (Modification anomaly) dẫn đến dữ liệu mất nhất quán (inconsistent): cùng phòng 5 lại có 2 mã trưởng phòng khác nhau.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Dị thường xóa (Deletion anomaly).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Dị thường chèn (Insertion anomaly).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phép chiếu sinh bộ giả.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Vì thông tin phòng ban lặp lại ở nhiều dòng nhân viên, sửa thiếu dòng gây mất nhất quán dữ liệu (modification anomaly).",
+        "slideRef": "5_Normalization.pdf tr. 8",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-03",
+      "chapter": "5_Normalization",
+      "section": "1. Introduction",
+      "topic": "Nhận diện dị thường chèn (Insertion anomaly)",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "anomalies",
+        "insertion"
+      ],
+      "prompt": {
+        "text": "Trên bảng EMP_DEPT (khóa chính Ssn), ta không thể thêm một phòng ban mới số 6 tên 'Legal' nếu phòng đó chưa có nhân viên nào (vì Ssn không được phép NULL). Đây là ví dụ của dị thường chèn (Insertion anomaly).",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/emp_dept_anomaly.png",
+            "alt": "Bảng EMP_DEPT minh họa lặp dữ liệu phòng ban và dòng duy nhất của phòng số 1",
+            "caption": "Bảng EMP_DEPT (minh họa dư thừa & dị thường cập nhật)"
+          }
+        ]
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Đây chính là ví dụ Insertion anomaly trên slide tr. 10.",
+        "slideRef": "5_Normalization.pdf tr. 10",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-04",
+      "chapter": "5_Normalization",
+      "section": "1. Introduction",
+      "topic": "Giải thích nguyên nhân sinh bộ giả (Spurious tuples)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "spurious-tuples"
+      ],
+      "prompt": {
+        "text": "Quan sát hình kết hai bảng EMP_LOCS và EMP_PROJ1. Tại sao xuất hiện các dòng màu đỏ sai sự thật (ví dụ gán Wong và Borg cho dự án ProductZ của Narayan)?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/spurious_tuples.png",
+            "alt": "Kết hai bảng EMP_LOCS và EMP_PROJ1 qua Plocation sinh bộ giả",
+            "caption": "Ví dụ sinh bộ dữ liệu giả (Spurious tuples)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì thuộc tính kết nối Plocation không phải khóa chính (PK) cũng không phải khóa ngoại (FK) trong cả hai bảng EMP_LOCS lẫn EMP_PROJ1.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Vì Ssn của Narayan trùng với Ssn của Wong.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Vì hai bảng có số cột khác nhau.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Vì có giá trị NULL trong cột Plocation.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Plocation có giá trị lặp ('Houston') ở cả hai bảng và không phải PK hay FK, nên phép kết tự nhiên ghép chéo mọi nhân viên ở Houston với mọi dự án ở Houston, tạo ra các bộ giả.",
+        "slideRef": "5_Normalization.pdf tr. 12–14",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-05",
+      "chapter": "5_Normalization",
+      "section": "1. Introduction",
+      "topic": "So sánh thiết kế luận lý tốt (giảm NULL) — phong cách BKEL",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "null",
+        "design-guidelines",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Giả sử mối liên kết 1–N giữa Design(Code, ...) và Room(Number, ...) có tham gia bán phần ở cả hai phía (nhiều Room chưa có Design, nhiều Design chưa áp dụng cho Room nào). Phương án ánh xạ nào giúp hạn chế giá trị NULL tốt nhất?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Đặt khóa ngoại DesignCode ngay trong bảng Room (nhiều Room sẽ NULL cột DesignCode).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Tách thêm bảng trung gian Applied(RoomNumber PK, DesignCode NOT NULL FK) nối giữa Room và Design.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Đặt khóa ngoại RoomNumber trong bảng Design.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Gộp cả Design và Room vào 1 bảng duy nhất.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Theo Câu 1 đề Online Test Database Design Guidelines (CO2013), việc tách bảng liên kết riêng Applied(RoomNumber, DesignCode) giúp tách rõ thuộc tính hai thực thể và hạn chế tối đa giá trị NULL cho các Room chưa có Design / Design chưa áp dụng.",
+        "slideRef": "5_Normalization.pdf tr. 11 (và Câu 1 Online Test DB Design Guidelines)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-06",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Kiểm tra FD đúng/sai trên bảng mẫu R(A,B,C,D) (phong cách BKEL)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "fd",
+        "sample-table",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Cho quan hệ mẫu R(A, B, C, D) như hình vẽ (6 dòng). Trong các phụ thuộc hàm dưới đây, phụ thuộc hàm nào ĐÚNG (không bị phản ví dụ) trên thể hiện bảng này?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/sample_fd_table.png",
+            "alt": "Bảng mẫu quan hệ R(A, B, C, D) gồm 6 dòng",
+            "caption": "Quan hệ mẫu R(A, B, C, D)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "{A, B} → {C, D}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "{A, C} → {B, D}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "{B, C} → {A, D}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "{B, D} → {A, C}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các phụ thuộc hàm trên đều sai.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Kiểm tra từng cặp: dòng 1 (a1,b1,c1,d1) và dòng 6 (a1,b3,c1,d2) bác bỏ AC → BD; dòng 4 (a2,b2,c1,d2) và dòng 5 (a3,b2,c1,d2) bác bỏ cả BC → AD lẫn BD → AC. Chỉ có AB phân biệt cả 6 dòng nên {A, B} → {C, D} đúng.",
+        "slideRef": "5_Normalization.pdf tr. 21–23 (và Câu 5 Online Test Normal Forms)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-07",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Tìm tất cả khóa dự tuyển của R(A,B,C,D,E,F)",
+      "category": "exercise",
+      "type": "multi_select",
+      "difficulty": "hard",
+      "tags": [
+        "candidate-key",
+        "closure",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Cho R(A, B, C, D, E, F) và tập FD: F = {A → B, C → AD, AF → CE}. Những tập thuộc tính nào sau đây là KHÓA DỰ TUYỂN (candidate key) của R?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "{A, F}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "{C, F}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "{A, C, F}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "{C}",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "text": "F không xuất hiện ở vế phải nên mọi khóa phải chứa F. Ta tính: AF+ = {A,F,B,C,E,D} = R; CF+ = {C,F,A,D,B,E} = R → cả {A,F} và {C,F} là khóa dự tuyển. {A,C,F} chỉ là siêu khóa (không tối tiểu); C+ = {A,B,C,D} ≠ R.",
+        "slideRef": "5_Normalization.pdf tr. 33–36",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-08",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Tính bao đóng thuộc tính {C, D}+",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "closure",
+        "fd",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Cho R(A, B, C, D, E) với F = {A → BC, CD → E, B → D, E → A}. Tính bao đóng {C, D}+ (viết các chữ cái in hoa nối liền theo thứ tự ABCDE, ví dụ: BCD):",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "ABCDE",
+          "A,B,C,D,E",
+          "A, B, C, D, E"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Khởi tạo {C, D}; dùng CD → E được {C, D, E}; dùng E → A được {A, C, D, E}; dùng A → BC được {A, B, C, D, E} = R. Vậy {C, D} cũng là một khóa dự tuyển!",
+        "slideRef": "5_Normalization.pdf tr. 33–35",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-09",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Đếm số khóa dự tuyển của R(A,B,C,D,E,F) có chu trình",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "hard",
+      "tags": [
+        "candidate-key",
+        "closure",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Cho R(A, B, C, D, E, F) với F = {AB → C, C → D, D → E, E → F, F → A}. Quan hệ R có bao nhiêu khóa dự tuyển (candidate keys)? (Nhập một số nguyên)",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "5"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Thuộc tính B không nằm ở vế phải nên mọi khóa phải chứa B. Năm thuộc tính còn lại tạo chu trình C → D → E → F → A (và AB → C), nên ghép B với bất kỳ 1 thuộc tính nào trong {A, C, D, E, F} đều ra khóa: {AB, BC, BD, BE, BF} → tổng cộng 5 khóa dự tuyển.",
+        "slideRef": "5_Normalization.pdf tr. 35–36",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-10",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Kiểm tra suy diễn FD từ F",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "closure",
+        "armstrong"
+      ],
+      "prompt": {
+        "text": "Cho F = {A → BC, CD → E, B → D, E → A}. Phụ thuộc hàm nào sau đây KHÔNG suy diễn được từ F?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A → E",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "BC → A",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "B → E",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "E → D",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Kiểm tra từng bao đóng: A+ = ABCDE (chứa E); BC+ = BCDEA (chứa A); E+ = EABCD (chứa D); riêng B+ = {B, D} không chứa E nên B → E không suy diễn được!",
+        "slideRef": "5_Normalization.pdf tr. 33–35",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-11",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Phủ tối thiểu đúng của ví dụ slide tr. 82",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "minimal-cover",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Cho tập FD trên slide tr. 82: E = {A → B, ABCD → I, IJ → G, IJ → H, ACDJ → GI}. Phủ tối thiểu ĐÚNG HOÀN TOÀN (không còn FD dư thừa) của E là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "{A → B, ACD → I, IJ → G, IJ → H}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "{A → B, ACD → I, IJ → G, IJ → H, ACDJ → G}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "{A → B, ABCD → I, IJ → GH}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "{A → B, A → I, IJ → G, IJ → H}",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Tách vế phải và bỏ thuộc tính B thừa ở ABCD → I (nhờ A → B) ta được ACD → I. Tiếp theo, ACDJ → I rút gọn thành ACD → I (trùng lặp), còn ACDJ → G suy diễn được từ {ACD → I, IJ → G} (vì ACDJ → IJ → G) nên phải loại bỏ! Kết quả đúng là {A → B, ACD → I, IJ → G, IJ → H}.",
+        "slideRef": "5_Normalization.pdf tr. 39–42, 82",
+        "trapNote": "Slide tr. 82 vô tình giữ lại ACDJ → G dù FD này bị dư thừa qua bắc cầu."
+      }
+    },
+    {
+      "id": "5-EX-12",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Tất cả FD không tầm thường có thể suy ra trên bảng mẫu R(A,B,C,D)",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "fd",
+        "sample-table"
+      ],
+      "prompt": {
+        "text": "Quan sát bảng mẫu R(A, B, C, D) trong hình. Có thể kết luận phụ thuộc hàm A → D đúng trên bảng này.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/sample_fd_table.png",
+            "alt": "Bảng mẫu quan hệ R(A, B, C, D) gồm 6 dòng",
+            "caption": "Quan hệ mẫu R(A, B, C, D)"
+          }
+        ]
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! Dòng 1 có (A=a1, D=d1) còn dòng 6 có (A=a1, D=d2), cùng A nhưng khác D nên phản ví dụ bác bỏ A → D.",
+        "slideRef": "5_Normalization.pdf tr. 21–23",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-13",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Xác định dạng chuẩn của LOTS (FD1–FD4)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "lots",
+        "2nf",
+        "highest-nf"
+      ],
+      "prompt": {
+        "text": "Quan sát lược đồ LOTS cùng các phụ thuộc hàm FD1–FD4 trong hình (không có FD5). Dạng chuẩn cao nhất của LOTS là gì?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/lots_fd_diagram.png",
+            "alt": "Lược đồ quan hệ LOTS cùng các phụ thuộc hàm FD1 đến FD4",
+            "caption": "Lược đồ LOTS và tập phụ thuộc hàm FD1–FD4"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "1NF (vì vi phạm 2NF do FD3: County_name → Tax_rate).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "2NF (vì chỉ vi phạm 3NF do FD4).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "3NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "BCNF",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "LOTS có khóa dự tuyển {County_name, Lot#}, mà FD3: County_name → Tax_rate có thuộc tính không khóa (Tax_rate) phụ thuộc bộ phận vào một phần của khóa → vi phạm 2NF, nên dạng chuẩn cao nhất là 1NF.",
+        "slideRef": "5_Normalization.pdf tr. 63–64",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-14",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "LOTS1A có thêm FD5: 3NF nhưng không BCNF",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "lots",
+        "3nf",
+        "bcnf",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Xét LOTS1A(Property_id#, County_name, Lot#, Area) có FD1: Property_id# → tất cả, FD2: {County_name, Lot#} → tất cả, và thêm FD5: Area → County_name. Dạng chuẩn cao nhất của LOTS1A là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "1NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "2NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "3NF (vì County_name là thuộc tính khóa, nhưng Area không phải siêu khóa nên không đạt BCNF).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "BCNF",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Mọi thuộc tính đều là prime attribute (nằm trong {Property_id#} hoặc {County_name, Lot#}) hoặc phụ thuộc đầy đủ vào khóa nên LOTS1A đạt 3NF. Tuy nhiên FD5 (Area → County_name) có vế trái Area không phải siêu khóa nên vi phạm BCNF.",
+        "slideRef": "5_Normalization.pdf tr. 69",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-15",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "LOTS chỉ có FD1 và FD2 (phong cách Quiz-SQL CO2013)",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "lots",
+        "bcnf",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Cho LOTS(Property_id#, County_name, Lot#, Area) chỉ có hai FD: FD1: Property_id# → {County_name, Lot#, Area} và FD2: {County_name, Lot#} → {Property_id#, Area}. Khi đó LOTS đạt chuẩn BCNF.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Cả hai vế trái Property_id# và {County_name, Lot#} đều là khóa dự tuyển (siêu khóa) của LOTS nên LOTS đạt BCNF (và đạt 3NF).",
+        "slideRef": "5_Normalization.pdf tr. 68 (và Câu 1 FD & Normalization QUIZ)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-16",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Xác định dạng chuẩn của LớpHọc (phong cách BKEL CO2013)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "highest-nf",
+        "1nf",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Cho quan hệ LớpHọc(MãMH, HọcKỳ, NămHọc, Nhóm, LoạiHình, TênMH, SốTínChỉ) với các FD:\n{MãMH, HọcKỳ, NămHọc, Nhóm} → {LoạiHình}\n{MãMH} → {TênMH, SốTínChỉ}\nDạng chuẩn cao nhất của quan hệ LớpHọc là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "1NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "2NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "3NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "BCNF",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Khóa duy nhất là {MãMH, HọcKỳ, NămHọc, Nhóm}. Các thuộc tính không khóa TênMH, SốTínChỉ phụ thuộc bộ phận vào riêng MãMH → vi phạm 2NF nên dạng chuẩn cao nhất chỉ là 1NF.",
+        "slideRef": "5_Normalization.pdf tr. 54–56 (và Câu 3 Online Test Normal Forms)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-17",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Dạng chuẩn cao nhất của bảng EMP_DEPT",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "emp-dept",
+        "2nf",
+        "highest-nf"
+      ],
+      "prompt": {
+        "text": "Xét bảng EMP_DEPT(Ename, Ssn PK, Bdate, Address, Dnumber, Dname, Dmgr_ssn) với Ssn → tất cả và Dnumber → {Dname, Dmgr_ssn}. Dạng chuẩn cao nhất của EMP_DEPT là gì?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/emp_dept_anomaly.png",
+            "alt": "Bảng EMP_DEPT minh họa lặp dữ liệu phòng ban và dòng duy nhất của phòng số 1",
+            "caption": "Bảng EMP_DEPT (minh họa dư thừa & dị thường cập nhật)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "1NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "2NF (vì khóa đơn Ssn nên đạt 2NF, nhưng có phụ thuộc bắc cầu Ssn → Dnumber → Dname, Dmgr_ssn).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "3NF",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "BCNF",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Khóa chính Ssn chỉ gồm 1 thuộc tính nên tự động đạt 2NF. Tuy nhiên có phụ thuộc bắc cầu của thuộc tính không khóa qua Dnumber nên vi phạm 3NF → cao nhất là 2NF.",
+        "slideRef": "5_Normalization.pdf tr. 56, 60",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-18",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "CSDL thực tế Đăng ký học phần (CourseRegistration)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "real-world-db",
+        "2nf",
+        "3nf",
+        "highest-nf"
+      ],
+      "prompt": {
+        "text": "Cho lược đồ thực tế ĐăngKýMôn(StudentID, CourseID, Semester, Grade, CourseName, Credits, InstructorID, InstructorEmail) với:\n{StudentID, CourseID, Semester} → {Grade, InstructorID}\n{CourseID} → {CourseName, Credits}\n{InstructorID} → {InstructorEmail}\nQuan hệ này vi phạm đồng thời những dạng chuẩn nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ vi phạm 1NF.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Vi phạm cả 2NF (do CourseID → CourseName, Credits) và 3NF (do InstructorID → InstructorEmail bắc cầu qua khóa), nên dạng chuẩn cao nhất là 1NF.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chỉ vi phạm 3NF (đạt 2NF).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Đạt 3NF nhưng vi phạm BCNF.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Khóa dự tuyển duy nhất là {StudentID, CourseID, Semester}. CourseID → {CourseName, Credits} là phụ thuộc bộ phận (vi phạm 2NF), và InstructorID → InstructorEmail là phụ thuộc bắc cầu (vi phạm 3NF). Do vi phạm 2NF nên cao nhất là 1NF.",
+        "slideRef": "5_Normalization.pdf tr. 54–60",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-19",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "CSDL thực tế Bệnh viện: chuẩn hóa Đơn thuốc về 2NF",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "real-world-db",
+        "2nf",
+        "decomposition"
+      ],
+      "prompt": {
+        "text": "Trong hệ thống Bệnh viện, bảng ChiTiếtĐơnThuốc(PresID, DrugID, Dosage, DrugName, UnitPrice, PatientID, DoctorID) có các FD: {PresID, DrugID} → {Dosage}; DrugID → {DrugName, UnitPrice}; PresID → {PatientID, DoctorID}. Khi tách về 2NF sẽ thu được bao nhiêu bảng?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "2 bảng",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "3 bảng: (PresID, DrugID, Dosage), (DrugID, DrugName, UnitPrice), (PresID, PatientID, DoctorID).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "4 bảng",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "1 bảng (đã đạt 2NF rồi).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Áp dụng đúng quy tắc chuẩn hóa 2NF (giống EMP_PROJ tr. 55): tách mỗi khóa bộ phận cùng thuộc tính phụ thuộc nó và giữ bảng chứa khóa đầy đủ → thu được đúng 3 bảng.",
+        "slideRef": "5_Normalization.pdf tr. 54–55",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-20",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Kiểm tra dạng chuẩn của EMP_PROJ sau khi tách EP1, EP2, EP3",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "2nf",
+        "3nf",
+        "bcnf"
+      ],
+      "prompt": {
+        "text": "Sau khi tách EMP_PROJ thành EP1(Ssn, Pnumber, Hours), EP2(Ssn, Ename), EP3(Pnumber, Pname, Plocation) với FD1: {Ssn,Pnumber}→Hours, FD2: Ssn→Ename, FD3: Pnumber→{Pname,Plocation}, cả ba bảng EP1, EP2, EP3 đều đạt 3NF và BCNF.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Trong mỗi bảng EP1, EP2, EP3, vế trái của FD tương ứng chính là khóa chính duy nhất của bảng đó nên không còn bất kỳ phụ thuộc bộ phận, bắc cầu hay vi phạm BCNF nào.",
+        "slideRef": "5_Normalization.pdf tr. 55, 68",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-21",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Chọn kết quả phân rã BCNF bằng hình ảnh (phong cách BKEL Q4)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "bcnf-algo",
+        "decomposition",
+        "image-options",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Cho quan hệ R(A, B, C, D, E, F) và tập các phụ thuộc hàm:\nFD1: {A} → {B}\nFD2: {C} → {A, D}\nFD3: {A, F} → {C, E}\nHình nào biểu diễn ĐÚNG các quan hệ kết quả sau khi phân rã R về chuẩn BCNF?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Phương án A",
+          "code": null,
+          "image": {
+            "src": "assets/5_Normalization/bcnf_ans_a.png",
+            "alt": "R1(A,B), R2(C,D), R3(A,C,E,F)"
+          }
+        },
+        {
+          "id": "b",
+          "text": "Phương án B",
+          "code": null,
+          "image": {
+            "src": "assets/5_Normalization/bcnf_ans_b.png",
+            "alt": "R1(A,B), R2(A,C,D), R3(A,C,E,F)"
+          }
+        },
+        {
+          "id": "c",
+          "text": "Phương án C",
+          "code": null,
+          "image": {
+            "src": "assets/5_Normalization/bcnf_ans_c.png",
+            "alt": "R1(A,B), R2(A,C,D), R3(C,E,F)"
+          }
+        },
+        {
+          "id": "d",
+          "text": "Phương án D",
+          "code": null,
+          "image": {
+            "src": "assets/5_Normalization/bcnf_ans_d.png",
+            "alt": "R1(A,B), R2(A,C,D), R3(A,E), R4(A,C,F)"
+          }
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Áp dụng Algorithm 2 (BCNF): Bước 1 chọn FD1: A → B vi phạm BCNF trong R → tách R1(A, B) và Q = (R − B) = (A, C, D, E, F). Bước 2 trong Q, chọn FD2: C → AD vi phạm BCNF → tách R2(A, C, D) và R3 = (Q − AD) = (C, E, F). Tất cả R1, R2, R3 đều đạt BCNF!",
+        "slideRef": "5_Normalization.pdf tr. 83 (và Câu 4 Online Test Normal Forms)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-22",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Kiểm tra số bảng sau phân rã 3NF Synthesis cho ví dụ tr. 82",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "hard",
+      "tags": [
+        "3nf-algo",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Áp dụng thuật toán tổng hợp 3NF (Algorithm 1) cho R(A,B,C,D,G,H,I,J) với phủ tối thiểu đúng {A → B, ACD → I, IJ → G, IJ → H} (khóa dự tuyển duy nhất là {A,C,D,J}). Kết quả sau bước 4 gồm tổng cộng bao nhiêu bảng? (Nhập một số nguyên)",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "4"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Bước 2 gom theo vế trái cho 3 bảng: R1(A, B), R2(A, C, D, I), R3(I, J, G, H). Bước 3 thêm bảng R4(A, C, D, J) vì khóa {A,C,D,J} chưa nằm trọn trong bảng nào. Không bảng nào bị bao hàm nên còn đúng 4 bảng.",
+        "slideRef": "5_Normalization.pdf tr. 79–82",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-23",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Kiểm tra Lossless Join trên phân rã nhị phân",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "lossless-join"
+      ],
+      "prompt": {
+        "text": "Cho R(A, B, C) với tập FD: {A → B}. Phép phân rã nào sau đây là LOSSLESS JOIN (kết nối không mất mát)?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "R1(A, B) và R2(A, C)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "R1(A, B) và R2(B, C)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "R1(A, C) và R2(B, C)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không có phép phân rã nào ở trên lossless.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Với (a): R1 ∩ R2 = {A}, mà A → B (tức A là siêu khóa của R1) nên lossless join! Với (b): giao là {B}, B không xác định A hay C. Với (c): giao là {C}, C không xác định A hay B.",
+        "slideRef": "5_Normalization.pdf tr. 75–77",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-24",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Phân rã R(A,B,C) đạt 3NF nhưng không BCNF",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "3nf",
+        "bcnf",
+        "dependency-preservation"
+      ],
+      "prompt": {
+        "text": "Cho quan hệ R(A, B, C) (minh họa hình (b) slide tr. 69) với F = {AB → C, C → B}. Kết luận nào ĐÚNG?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "R đạt 3NF nhưng không đạt BCNF; nếu phân rã về BCNF thành R1(C, B) và R2(C, A) thì bị mất phụ thuộc hàm AB → C.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "R đạt cả BCNF.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "R chỉ đạt 1NF.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phân rã R1(C, B) và R2(C, A) bảo toàn được AB → C.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Khóa dự tuyển của R là {A, B} và {A, C}, nên B là thuộc tính khóa → R đạt 3NF. Tuy nhiên C → B có C không phải siêu khóa → vi phạm BCNF. Tách thành (C, B) và (C, A) đạt BCNF, lossless, nhưng làm mất FD AB → C.",
+        "slideRef": "5_Normalization.pdf tr. 69",
+        "trapNote": "Đây là ví dụ kinh điển nhất của quan hệ 3NF ≠ BCNF trong mọi giáo trình CSDL!"
+      }
+    },
+    {
+      "id": "5-EX-25",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Phân rã CSDL thực tế Nhân sự–Phòng ban về 3NF",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "3nf",
+        "decomposition",
+        "emp-dept"
+      ],
+      "prompt": {
+        "text": "Phép phân rã EMP_DEPT thành ED1(Ename, Ssn, Bdate, Address, Dnumber) và ED2(Dnumber, Dname, Dmgr_ssn) vừa lossless join (vì giao Dnumber là khóa chính của ED2), vừa bảo toàn phụ thuộc hàm, vừa đạt BCNF.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/5_Normalization/emp_dept_anomaly.png",
+            "alt": "Bảng EMP_DEPT minh họa lặp dữ liệu phòng ban và dòng duy nhất của phòng số 1",
+            "caption": "Bảng EMP_DEPT (minh họa dư thừa & dị thường cập nhật)"
+          }
+        ]
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Giao là Dnumber xác định toàn bộ ED2 (lossless); các FD Ssn→... nằm trọn trong ED1 và Dnumber→... nằm trọn trong ED2 (bảo toàn FD); mọi vế trái đều là khóa chính (BCNF).",
+        "slideRef": "5_Normalization.pdf tr. 60, 75",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-26",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Kiểm tra số FD còn giữ lại trong bảng con LOTS1AX, LOTS1AY",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "bcnf",
+        "lots",
+        "dependency-preservation"
+      ],
+      "prompt": {
+        "text": "Khi tách LOTS1A(Property_id#, County_name, Lot#, Area) thành LOTS1AX(Property_id#, Area, Lot#) và LOTS1AY(Area, County_name) để khử FD5: Area → County_name, vì sao không thể kiểm tra FD2: {County_name, Lot#} → {Property_id#, Area} chỉ trên một bảng đơn?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì hai thuộc tính vế trái County_name và Lot# nằm ở hai bảng khác nhau (County_name ở LOTS1AY, Lot# ở LOTS1AX).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Vì Property_id# đã bị xóa khỏi cả hai bảng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Vì Area không còn nằm trong bảng nào.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Vì phép phân rã này là lossy join.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "FD2 đòi hỏi kiểm tra cặp (County_name, Lot#), nhưng chúng nằm ở hai bảng rời nhau nên không thể kiểm tra trực tiếp trên từng bảng đơn mà phải JOIN lại.",
+        "slideRef": "5_Normalization.pdf tr. 69, 84",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-27",
+      "chapter": "5_Normalization",
+      "section": "3. Normalization",
+      "topic": "Bẫy xác định 1NF khi có thuộc tính đa trị Dlocations",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "1nf",
+        "multivalued"
+      ],
+      "prompt": {
+        "text": "Cho bảng DEPARTMENT(Dname, Dnumber, Dmgr_ssn, Dlocations) trong đó ô Dlocations lưu tập hợp {Bellaire, Sugarland, Houston}. Bảng này vi phạm dạng chuẩn nào đầu tiên?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Vi phạm ngay từ 1NF (thuộc tính đa trị không nguyên tử).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Đạt 1NF, chỉ vi phạm 2NF.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Đạt 2NF, chỉ vi phạm 3NF.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Đạt BCNF.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Mỗi ô trong 1NF chỉ được phép chứa một giá trị nguyên tử duy nhất, không được lưu tập hợp {Bellaire, Sugarland, Houston}.",
+        "slideRef": "5_Normalization.pdf tr. 50",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-28",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Tìm khóa dự tuyển cho lược đồ CSDL Bệnh viện",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "candidate-key",
+        "real-world-db"
+      ],
+      "prompt": {
+        "text": "Cho bảng LịchKhám(PatientID, DoctorID, Date, Slot, Room, Fee) với các FD:\n{DoctorID, Date, Slot} → {PatientID, Room}\n{PatientID, Date, Slot} → {DoctorID, Room}\n{DoctorID} → {Fee}\nKhóa dự tuyển (candidate key) của LịchKhám là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ {DoctorID, Date, Slot}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Hai khóa dự tuyển: {DoctorID, Date, Slot} và {PatientID, Date, Slot}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "{Date, Slot, Room}",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "{DoctorID, Fee}",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Vì {DoctorID, Date, Slot} xác định PatientID, Room và qua DoctorID→Fee xác định Fee nên là khóa dự tuyển; tương tự {PatientID, Date, Slot} xác định DoctorID, Room và Fee nên cũng là khóa dự tuyển! (Hơn nữa vì DoctorID → Fee là phụ thuộc bộ phận nên bảng vi phạm 2NF).",
+        "slideRef": "5_Normalization.pdf tr. 35–36, 54",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-29",
+      "chapter": "5_Normalization",
+      "section": "2. Functional Dependencies",
+      "topic": "Tương đương hai tập phụ thuộc hàm E và F",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "equivalence",
+        "closure"
+      ],
+      "prompt": {
+        "text": "Hai tập FD E = {A → B, B → C} và F = {A → BC, B → C} là tương đương nhau (E ≡ F).",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Theo E, A+ = {A, B, C} suy ra A → BC và B → C (nên F ⊆ E+). Theo F, A → BC tách thành A → B (IR4) và có sẵn B → C (nên E ⊆ F+).",
+        "slideRef": "5_Normalization.pdf tr. 37–38",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "5-EX-30",
+      "chapter": "5_Normalization",
+      "section": "4. Decomposition Algorithms",
+      "topic": "Chọn phát biểu đúng về thứ tự thực hiện chuẩn hóa",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "decomposition",
+        "3nf-algo",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Khi nhận một bảng dữ liệu bán hàng có khóa ghép (OrderID, ProdID) và biết {OrderID} → {OrderDate, CustID}, {CustID} → {CustName}, bước đầu tiên cần sửa để nâng từ 1NF lên 2NF là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Tách {OrderID, OrderDate, CustID, CustName} sang bảng Orders để khử phụ thuộc bộ phận của OrderID vào khóa ghép (OrderID, ProdID).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Xóa hẳn cột ProdID khỏi bảng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chỉ tách {CustID, CustName} mà giữ nguyên OrderDate trong bảng khóa ghép.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không cần tách vì bảng đã đạt 3NF.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Đưa từ 1NF lên 2NF phải khử phụ thuộc bộ phận trước: OrderID → OrderDate, CustID (và bắc cầu sang CustName) đều chỉ phụ thuộc vào riêng OrderID nên tách sang bảng Orders trước; sau đó đưa lên 3NF mới tách tiếp CustID → CustName sang bảng Customers.",
+        "slideRef": "5_Normalization.pdf tr. 54–60",
+        "trapNote": null
+      }
+    }
+  ]
+}

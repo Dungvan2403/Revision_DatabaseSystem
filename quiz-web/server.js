@@ -65,6 +65,24 @@ function serveFile(res, filePath) {
   });
 }
 
+const COURSE_ORDER = [
+  '1_DatabaseSystem_Overview',
+  '2A_EntityRelationshipModel',
+  '2B_EERD',
+  '3A_RelationalDataModelAndRelationalMapping',
+  '3B_RelationaAlgebra',
+  '4A_SQL',
+  '4B_AdvancedSQL',
+  '5_Normalization',
+  '6_DataStorageIndexingStructures',
+  '7_DatabaseSecurity'
+];
+
+function chapterSortIndex(id) {
+  const idx = COURSE_ORDER.indexOf(id);
+  return idx === -1 ? COURSE_ORDER.length : idx;
+}
+
 function handleChaptersApi(res) {
   const indexPath = path.join(QUIZ_BANK_DIR, 'index.json');
   fs.readFile(indexPath, 'utf-8', (err, raw) => {
@@ -92,9 +110,13 @@ function handleChaptersApi(res) {
           questionCount: 0
         }));
 
+      const ordered = [...ready, ...planned].sort(
+        (a, b) => chapterSortIndex(a.id) - chapterSortIndex(b.id)
+      );
+
       sendJson(res, 200, {
         course: indexData.course || 'CO2013',
-        chapters: [...ready, ...planned]
+        chapters: ordered
       });
     } catch (parseErr) {
       sendError(res, 500, 'Dữ liệu quiz-bank/index.json không hợp lệ');
