@@ -1,0 +1,1999 @@
+{
+  "chapter": "6_DataStorageIndexingStructures",
+  "title": "6: Data Storage & Indexing Structures (bfr, Primary/Clustering/Secondary, ISAM, B-Tree/B+-Tree)",
+  "sourceSummary": "../slide/summaries/6_DataStorageIndexingStructures.pdf",
+  "sourceSlides": [
+    "../slide/6_DataStorageIndexingStructures.pdf"
+  ],
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "6-TH-01",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Ba thành phần thời gian truy cập khối đĩa từ",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "disk",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi thành phần thời gian truy cập một khối đĩa từ ở cột trái với đúng mô tả của nó ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "Seek time",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "Rotational delay",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "Block transfer time",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Thời gian chờ cung dữ liệu quay đến đúng vị trí dưới đầu đọc",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Thời gian truyền toàn bộ nội dung khối giữa đĩa và bộ nhớ chính",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Thời gian di chuyển cánh tay đầu đọc tới đúng rãnh (track/cylinder)",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R1",
+        "L3": "R2"
+      },
+      "explanation": {
+        "text": "Ba thành phần cơ bản quyết định chi phí I/O trên đĩa từ là seek time, rotational delay và block transfer time.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 7–10",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-02",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Spanned vs Unspanned records",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "storage",
+        "spanned"
+      ],
+      "prompt": {
+        "text": "Trong tổ chức bản ghi không vắt khối (unspanned), một bản ghi có thể được tách một phần lưu ở cuối khối thứ i và phần còn lại ở đầu khối thứ i+1.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai. Chỉ tổ chức vắt khối (spanned) mới cho phép bản ghi nằm trải qua hai khối liên tiếp; unspanned giữ trọn mỗi bản ghi trong đúng một khối.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 16–17",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-03",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Thời gian truy cập trung bình Heap vs Ordered file",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "file-org",
+        "binary-search"
+      ],
+      "prompt": {
+        "text": "Với tập tin gồm b khối dữ liệu được sắp thứ tự (ordered file) theo khóa tìm kiếm K, phương pháp tìm kiếm nhị phân (binary search) tốn trung bình bao nhiêu lần truy cập khối?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "b / 2",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "log₂(b)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "b",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "1",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Theo Table 17.2 (tr. 25): Heap linear search tốn b/2, Ordered sequential scan tốn b/2, và Ordered binary search tốn log₂(b) khối.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-04",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Các mức công nghệ RAID",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "medium",
+      "tags": [
+        "raid",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi mức RAID ở cột trái với đúng đặc điểm kỹ thuật ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "RAID 0",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "RAID 1",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "RAID 5",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "RAID 6",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Mirroring: sao chép 100% dữ liệu sang đĩa dự phòng",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Hai parity độc lập, chịu hỏng đồng thời 2 đĩa",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Chỉ data striping, không có dự phòng lỗi",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "Striping cấp khối kèm parity phân tán đều trên các đĩa",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R1",
+        "L3": "R4",
+        "L4": "R2"
+      },
+      "explanation": {
+        "text": "Khớp trực tiếp các mức RAID 0, 1, 5, 6 trong phần RAID Technology của slide.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 39–49",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-05",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Chọn phát biểu ĐÚNG về chỉ mục sơ cấp (phong cách BKEL)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "primary-index",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Chọn phát biểu ĐÚNG về chỉ mục sơ cấp (Primary index):",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Số truy đạt khối đến chỉ mục sơ cấp bằng số truy đạt khối đến tập tin dữ liệu.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Số khối chỉ mục trong chỉ mục sơ cấp bằng số khối trong tập tin dữ liệu.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Số mục chỉ mục trong chỉ mục sơ cấp bằng số khối trong tập tin dữ liệu.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Số mục chỉ mục trong một khối chỉ mục sơ cấp bằng số bản ghi trong một khối dữ liệu.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các phát biểu trên đều đúng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Chỉ mục sơ cấp có đúng 1 mục chỉ mục (anchor entry) cho mỗi khối dữ liệu nên số mục chỉ mục = số khối dữ liệu (b), không phải số khối chỉ mục = b!",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 55–57, 65 (và Câu 1 Online Test Single-level Indexes)",
+        "trapNote": "Đừng nhầm 'số mục chỉ mục' với 'số khối chỉ mục'!"
+      }
+    },
+    {
+      "id": "6-TH-06",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Đặc điểm chung của Primary & Clustering so với Secondary (BKEL)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "primary-index",
+        "clustering-index",
+        "secondary-index",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Đặc điểm chung của chỉ mục sơ cấp và chỉ mục cụm khi so với chỉ mục thứ cấp là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ mục sơ cấp và cụm chỉ mục cho nhóm các bản ghi; chỉ mục thứ cấp có thể chỉ mục từng bản ghi.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Trên một file dữ liệu chỉ có thể định nghĩa 1 chỉ mục sơ cấp hoặc 1 chỉ mục cụm (không cả hai cùng lúc); còn chỉ mục thứ cấp có thể định nghĩa nhiều hơn 1.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chỉ mục sơ cấp và cụm là chỉ mục thưa (nondense); chỉ mục thứ cấp thường là chỉ mục dày (dense).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tất cả các đặc điểm (a), (b), (c) đều đúng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các đặc điểm đã cho đều sai.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "text": "Cả ba ý (a), (b), (c) đều chính xác theo Table 18.2 (tr. 65) và Câu 2 Online Test Single-level Ordered Indexes.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 55–65",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-07",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Chọn phát biểu ĐÚNG về chỉ mục cụm (Clustering index)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "clustering-index",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Chọn phát biểu ĐÚNG về chỉ mục cụm (Clustering index):",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ mục cụm là chỉ mục thưa (nondense).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Số mục chỉ mục bằng số giá trị phân biệt hiện có của trường được chỉ mục.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Con trỏ trong mỗi mục là con trỏ khối trỏ đến khối chứa bản ghi đầu tiên có giá trị được chỉ mục.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Có thể dùng hoặc không dùng neo khối tùy vào việc mỗi giá trị phân biệt có bắt đầu khối mới hay không.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tất cả các phát biểu trên đều đúng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "e",
+      "explanation": {
+        "text": "Tất cả 4 phát biểu (a), (b), (c), (d) đều đúng hoàn toàn theo Table 18.2 tr. 65 và Câu 4 Online Test Single-level Indexes.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 58–60, 65",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-08",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Lý do cân nhắc khi tạo Secondary index",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "secondary-index",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Trong thực tế, chỉ mục thứ cấp (Secondary index) cần được cân nhắc kỹ trước khi định nghĩa vì lý do chính nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ mục thứ cấp (trên trường khóa) là chỉ mục dày có kích thước lớn, dẫn đến chi phí lưu trữ và truy cập chỉ mục cao hơn so với sơ cấp/cụm.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Một bảng chỉ được tạo tối đa 1 chỉ mục thứ cấp.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chỉ mục thứ cấp không thể dùng cho truy vấn tìm kiếm bằng (=).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Chỉ mục thứ cấp làm mất dữ liệu gốc.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Theo Câu 3 Online Test Single-level Indexes: Secondary index là chỉ mục dày (1 entry / record với khóa) nên kích thước lớn và chi phí bảo trì/truy cập cao hơn primary/clustering index.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 61–65",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-09",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Dense vs Sparse index",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "dense",
+        "sparse"
+      ],
+      "prompt": {
+        "text": "Chỉ mục sơ cấp (Primary index) và chỉ mục cụm (Clustering index) đều là chỉ mục thưa (nondense/sparse), còn chỉ mục thứ cấp trên trường khóa (Secondary key) là chỉ mục dày (dense).",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng theo Table 18.2 (tr. 65).",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 65",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-10",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Physical index vs Logical index (phong cách Quiz CO2013)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "physical-index",
+        "logical-index",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Chỉ mục logic (logical index) được ưu tiên sử dụng khi địa chỉ vật lý của các bản ghi dữ liệu dự kiến thay đổi thường xuyên.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Theo Câu 2 Indexing_quiz CO2013: logical index lưu khóa logic thay vì địa chỉ vật lý cố định nên không bị gãy con trỏ khi bản ghi di chuyển chỗ.",
+        "slideRef": "Câu 2 Indexing_quiz CO2013 (mở rộng)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-11",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Physical index pointer change (bẫy Quiz CO2013)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "physical-index",
+        "bkel-quiz",
+        "trap"
+      ],
+      "prompt": {
+        "text": "Theo đề Indexing_quiz CO2013: với physical index, con trỏ không hề cần cập nhật (hay có thể đổi tự do?) — xét câu: \"With physical indexes, pointer could be changed if the record is moved to a different place?\" (Chọn Đúng hoặc Sai theo đáp án đề gốc CO2013)",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Đáp án trên đề Indexing_quiz CO2013 là Sai (vì ở thiết kế physical index, bản ghi bị gắn với địa chỉ vật lý cố định nên khi muốn tránh đổi con trỏ lúc bản ghi hay di chuyển thì người ta dùng logical index).",
+        "slideRef": "Câu 1 Indexing_quiz CO2013 (mở rộng)",
+        "trapNote": "Nhớ cặp câu 1–2 của Indexing_quiz CO2013: câu physical → False, câu logical → True."
+      }
+    },
+    {
+      "id": "6-TH-12",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "3. Multilevel Indexes",
+      "topic": "Vì sao từ mức 2 trở đi luôn là chỉ mục sơ cấp",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "multilevel",
+        "primary-index",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Vì sao tất cả các chỉ mục từ mức 2 trở đi trong chỉ mục đa mức (Multilevel index) luôn là chỉ mục sơ cấp (Primary index)?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/isam_2level.png",
+            "alt": "Chỉ mục sơ cấp 2 mức ISAM gồm 1 khối mức 2, 3 khối mức 1 và 12 khối dữ liệu (24 bản ghi)",
+            "caption": "Chỉ mục sơ cấp 2 mức ISAM"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì chỉ mục từ mức 2 trở đi được định nghĩa trên trường Field Value của chỉ mục mức ngay trước đó, mà trường Field Value là trường khóa sắp thứ tự của chỉ mục mức trước.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Vì chỉ mục mức 1 luôn là chỉ mục sơ cấp.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Vì chỉ mục mức 2 luôn có số mục bằng đúng số bản ghi dữ liệu gốc.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Vì chỉ mục đa mức không cho phép tạo trên Secondary index.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Dù mức 1 là Primary, Clustering hay Secondary, tập tin chỉ mục mức 1 vẫn luôn được sắp thứ tự theo Field Value (khóa duy nhất/đã gom nhóm), nên mức 2 tạo trên nó luôn là Primary index!",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 67 (và Câu 3 Online Test Multilevel Indexes)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-13",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "3. Multilevel Indexes",
+      "topic": "Điều kiện dừng khi xây dựng Multilevel Index",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "multilevel"
+      ],
+      "prompt": {
+        "text": "Khi xây dựng chỉ mục đa mức, quá trình tạo thêm mức cao hơn dừng lại khi nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi toàn bộ các mục của mức cao nhất (top level) nằm gọn trong đúng 1 khối đĩa.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Khi luôn đạt đúng 2 mức.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Khi số khối chỉ mục bằng số khối dữ liệu.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Khi không còn giá trị NULL.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Theo slide tr. 67: lặp lại việc tạo mức 3, 4, ... cho tới khi tất cả các mục của top level nằm vừa trong 1 khối đĩa duy nhất.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 67",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-14",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "Cấu trúc chỉ mục phổ biến nhất trong DBMS hiện đại",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "btree",
+        "bplustree",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Cấu trúc chỉ mục nào được hiện thực phổ biến nhất trong các hệ quản trị cơ sở dữ liệu hiện nay?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Hash",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "List",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "B-tree / B+-tree",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Array",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "B-tree/B+-tree là cấu trúc chỉ mục chuẩn mực và phổ biến nhất trong hầu hết các DBMS quan hệ.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 75–79 (và Câu 4 Online Test Multilevel Indexes)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-15",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "B-tree có data pointer ở nút nội",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "btree",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Một cây B-tree có chứa các con trỏ dữ liệu (data pointers) ngay trong các nút nội (internal nodes).",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/btree_vs_bplustree.png",
+            "alt": "So sánh cấu trúc nút nội B-Tree và nút nội/nút lá B+-Tree",
+            "caption": "So sánh cấu trúc nút B-Tree vs. B+-Tree"
+          }
+        ]
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Xem Figure 18.10 (tr. 76): mỗi cặp (Ki, Pri) trong nút nội B-tree đều kèm con trỏ dữ liệu Pri.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 76 (và Câu 3 Advanced indexing)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-16",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "B+-tree có data pointer ở nút nội?",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "bplustree",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Một cây B+-tree có thể chứa các con trỏ dữ liệu (data pointers) trong các nút nội (internal nodes).",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/btree_vs_bplustree.png",
+            "alt": "So sánh cấu trúc nút nội B-Tree và nút nội/nút lá B+-Tree",
+            "caption": "So sánh cấu trúc nút B-Tree vs. B+-Tree"
+          }
+        ]
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! Trong B+-tree, mọi con trỏ dữ liệu chỉ nằm ở các nút lá; nút nội chỉ chứa khóa điều hướng và con trỏ cây.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 77 (và Câu 4 Advanced indexing)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-17",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "Nút lá B+-tree liên kết với nhau",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "bplustree",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Trong B+-tree, các nút nội không chứa con trỏ dữ liệu và các nút lá được liên kết tuần tự với nhau qua con trỏ Pnext.",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/btree_vs_bplustree.png",
+            "alt": "So sánh cấu trúc nút nội B-Tree và nút nội/nút lá B+-Tree",
+            "caption": "So sánh cấu trúc nút B-Tree vs. B+-Tree"
+          }
+        ]
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Đây là ưu điểm lớn nhất của B+-tree giúp duyệt tuần tự/range query cực nhanh.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 77 (và Câu 5 Advanced indexing)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-18",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "Ưu điểm chính của B+-tree so với B-tree (BKEL)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "bplustree",
+        "btree",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Ưu điểm nổi bật của B+-tree so với B-tree là gì?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/btree_vs_bplustree.png",
+            "alt": "So sánh cấu trúc nút nội B-Tree và nút nội/nút lá B+-Tree",
+            "caption": "So sánh cấu trúc nút B-Tree vs. B+-Tree"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B+-tree tiết kiệm chi phí khi duyệt toàn bộ dữ liệu theo thứ tự trường được chỉ mục nhờ các nút lá được liên kết với nhau, trong khi B-tree phải duyệt lại toàn bộ cây.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "B+-tree chỉ dùng được cho chỉ mục thứ cấp.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "B+-tree không cần cân bằng độ cao các nút lá.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "B+-tree có chiều cao luôn lớn hơn B-tree cùng kích thước khối.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Vì các nút lá liên kết qua Pnext, việc duyệt tuần tự và truy vấn theo khoảng (range query) trên B+-tree rất tiết kiệm I/O.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 77–79 (và Câu 1 Online Test Multilevel Indexes)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-19",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "Khoảng cách đường chéo hypercube đa chiều (BKEL Advanced indexing)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "hard",
+      "tags": [
+        "multidimensional",
+        "hypercube",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Khoảng cách từ tâm đến các góc của một siêu lập phương d chiều (d-dimensional hypercube) có độ dài cạnh 2r là r^d.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! Theo định lý Pythagoras trong không gian d chiều, khoảng cách từ tâm đến góc là √(d · r²) = r√d (không phải r^d).",
+        "slideRef": "Câu 1 Advanced indexing CO2013 (mở rộng)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-20",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "Siêu lập phương đơn vị nhiều chiều (BKEL Advanced indexing)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "hard",
+      "tags": [
+        "multidimensional",
+        "hypercube",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Có thể nói một siêu lập phương đơn vị số chiều cao (high-dimensional unit hypercube) hầu như chỉ tập trung thể tích ở vùng các 'góc' (corners).",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng theo hiệu ứng curse of dimensionality (Câu 2 Advanced indexing CO2013): khi số chiều d rất lớn, tỉ lệ thể tích hình cầu nội tiếp so với hình lập phương tiến về 0.",
+        "slideRef": "Câu 2 Advanced indexing CO2013 (mở rộng)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-21",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "Chỉ mục trong Document stores (NoSQL)",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "document-stores",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Các hệ quản trị dữ liệu lớn dạng document stores (như MongoDB) hoàn toàn không cần đến kỹ thuật đánh chỉ mục (indexing).",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! Document stores vẫn rất cần indexing (B-tree, secondary indexes...) để tránh quét toàn bộ collection.",
+        "slideRef": "Câu 6 Advanced indexing CO2013 (mở rộng)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-TH-22",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Ghép cặp 3 loại chỉ mục đơn mức với trường định nghĩa",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "primary-index",
+        "clustering-index",
+        "secondary-index",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi loại chỉ mục đơn mức với loại trường dữ liệu dùng để định nghĩa nó.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "Primary index",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "Clustering index",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "Secondary index",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Trường không sắp thứ tự (non-ordering field, có thể khóa hoặc nonkey)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Trường khóa có sắp thứ tự (ordering key field)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Trường không phải khóa nhưng có sắp thứ tự (ordering nonkey field)",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R2",
+        "L2": "R3",
+        "L3": "R1"
+      },
+      "explanation": {
+        "text": "Khớp trực tiếp định nghĩa 3 loại chỉ mục đơn mức trên slide tr. 55–64.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 55–64",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-01",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Tính hệ số phân khối bfr (bài tập cuối slide tr. 80)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "bfr",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Cho khối đĩa kích thước B = 512 byte, mỗi bản ghi EMPLOYEE dài R = 116 byte (đã gồm 1 byte deletion marker), lưu không vắt khối (unspanned). Tính hệ số phân khối bfr (số bản ghi/khối):",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "4"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "bfr = ⌊B / R⌋ = ⌊512 / 116⌋ = 4 bản ghi/khối (dư 48 byte không dùng ở cuối mỗi khối).",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 80",
+        "trapNote": "bfr luôn làm tròn XUỐNG (floor)!"
+      }
+    },
+    {
+      "id": "6-EX-02",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Tính tổng số khối dữ liệu b (bài tập cuối slide tr. 80)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "blocks",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Với r = 30.000 bản ghi EMPLOYEE và bfr = 4 bản ghi/khối, tập tin dữ liệu cần tổng cộng bao nhiêu khối đĩa b?",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "7500",
+          "7,500",
+          "7.500"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "b = ⌈r / bfr⌉ = ⌈30000 / 4⌉ = 7500 khối.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 80",
+        "trapNote": "Số khối b luôn làm tròn LÊN (ceil)!"
+      }
+    },
+    {
+      "id": "6-EX-03",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Số lần đọc khối tìm kiếm nhị phân không dùng chỉ mục (tr. 80)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "binary-search",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Tập tin EMPLOYEE gồm b = 7500 khối được sắp thứ tự theo khóa SSN. Tìm kiếm nhị phân trực tiếp trên tập tin dữ liệu (không dùng chỉ mục) tốn tối đa bao nhiêu lần truy cập khối? (Nhập số nguyên)",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "13"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "⌈log₂(7500)⌉ = 13 lần (vì 2¹² = 4096 < 7500 ≤ 8192 = 2¹³).",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 25, 80",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-04",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Tính số khối chỉ mục sơ cấp đơn mức (tr. 81)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "primary-index",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Tiếp bài tập tr. 81: B = 512 byte, b = 7500 khối dữ liệu, khóa SSN dài V = 9 byte, con trỏ khối P = 6 byte. Hệ số phân khối chỉ mục bfri và số khối của Primary index b₁ lần lượt là bao nhiêu?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "bfri = 34; b₁ = 221 khối",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "bfri = 34; b₁ = 883 khối",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "bfri = 56; b₁ = 134 khối",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "bfri = 32; b₁ = 235 khối",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Kích thước 1 mục chỉ mục: Ri = 9 + 6 = 15 byte. bfri = ⌊512 / 15⌋ = 34 mục/khối. Vì Primary index có số mục = số khối dữ liệu = 7500, nên b₁ = ⌈7500 / 34⌉ = 221 khối.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 81",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-05",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Tính số lần đọc khối khi tìm kiếm qua Primary index đơn mức",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "primary-index",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Với Primary index đơn mức gồm b₁ = 221 khối, tìm kiếm nhị phân trên chỉ mục rồi đọc khối dữ liệu cần tối đa bao nhiêu lần truy cập khối đĩa?",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "9"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "⌈log₂(221)⌉ + 1 = 8 + 1 = 9 lần đọc khối (nhanh hơn 13 lần khi không có chỉ mục; +1 là lần đọc khối dữ liệu thật!).",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 81",
+        "trapNote": "Đừng quên +1 lần đọc khối dữ liệu cuối cùng!"
+      }
+    },
+    {
+      "id": "6-EX-06",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "3. Multilevel Indexes",
+      "topic": "Tính số mức và số lần đọc khối cho Multilevel index (tr. 82–83)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "multilevel",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Tiếp bài tập trên với b₁ = 221 khối và bfri = 34 mục/khối. Nếu nâng cấp lên chỉ mục đa mức cho tới khi top level nằm gọn trong 1 khối đĩa, ta thu được tổng cộng bao nhiêu mức chỉ mục và cần bao nhiêu lần đọc khối để tìm 1 bản ghi?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "2 mức chỉ mục (b₂ = 7 khối), cần 3 lần đọc khối.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "3 mức chỉ mục (b₁ = 221, b₂ = 7, b₃ = 1), cần 3 + 1 = 4 lần đọc khối.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "4 mức chỉ mục, cần 5 lần đọc khối.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "3 mức chỉ mục, cần 9 lần đọc khối.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "b₁ = 221 khối; b₂ = ⌈221 / 34⌉ = 7 khối; b₃ = ⌈7 / 34⌉ = 1 khối (dừng!). Tìm kiếm đọc 1 khối ở mỗi mức chỉ mục (3 lần) + 1 khối dữ liệu = 4 lần đọc khối.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 82–83",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-07",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Đếm số mục chỉ mục trên bảng mẫu NhânViên (phong cách BKEL Q5)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "index-entries",
+        "indirection",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Quan sát tập tin NhânViên (10 bản ghi, 5 khối, bfr = 2, sắp theo khóa Mã; Tên phân biệt). Phát biểu nào sau đây SAI khi định nghĩa chỉ mục đơn mức trên tập tin này?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/employee_indirection.png",
+            "alt": "Tập tin NhânViên gồm 10 bản ghi, 5 khối bfr=2 sắp theo Mã",
+            "caption": "Tập tin dữ liệu NhânViên (10 bản ghi, bfr = 2)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ mục sơ cấp trên cột Mã có 5 mục chỉ mục.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Chỉ mục thứ cấp trên cột Tên có 10 mục chỉ mục.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chỉ mục trên cột KinhNghiệm có 4 mục chỉ mục nếu dùng mức trung gian (indirection level).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Chỉ mục trên cột Phòng có 5 mục chỉ mục nếu dùng mức trung gian (indirection level).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "text": "Kiểm tra từng cột: Mã (5 khối) → 5 mục (đúng); Tên (10 giá trị phân biệt, dense) → 10 mục (đúng); KinhNghiệm ({2,3,4,5} = 4 giá trị phân biệt) → 4 mục (đúng); Phòng ({P1,P2,P3} = 3 giá trị phân biệt) → chỉ có 3 mục, KHÔNG phải 5 mục!",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 63–65 (và Câu 5 Online Test Single-level Indexes)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-08",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Đếm số mục chỉ mục trên cột Lương có mức trung gian",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "tags": [
+        "secondary-index",
+        "indirection",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Trên tập tin NhânViên trong hình, nếu tạo chỉ mục thứ cấp trên cột Lương có dùng mức trung gian (indirection level) thì chỉ mục mức 1 có bao nhiêu mục chỉ mục? (Nhập một số nguyên)",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/employee_indirection.png",
+            "alt": "Tập tin NhânViên gồm 10 bản ghi, 5 khối bfr=2 sắp theo Mã",
+            "caption": "Tập tin dữ liệu NhânViên (10 bản ghi, bfr = 2)"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "6"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Khi dùng indirection level cho trường nonkey, số mục chỉ mục = số giá trị phân biệt của cột Lương: {12, 15, 18, 20, 22, 25} → 6 mục chỉ mục.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 63–65",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-09",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Đếm số mục chỉ mục trên cột Phòng KHÔNG dùng mức trung gian (Option 1)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "secondary-index",
+        "dense",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Nếu tạo Secondary index (cách 1 — không dùng indirection, 1 mục cho mỗi bản ghi) trên cột Phòng của tập tin NhânViên, sẽ có bao nhiêu mục chỉ mục?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/employee_indirection.png",
+            "alt": "Tập tin NhânViên gồm 10 bản ghi, 5 khối bfr=2 sắp theo Mã",
+            "caption": "Tập tin dữ liệu NhânViên (10 bản ghi, bfr = 2)"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "10"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Cách 1 (dense) luôn tạo đúng 1 mục chỉ mục cho mỗi bản ghi trong file dữ liệu, tức 10 mục.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 62, 65",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-10",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "3. Multilevel Indexes",
+      "topic": "Đọc hình ISAM 2 mức — đếm tổng số khối chỉ mục (phong cách BKEL)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "isam",
+        "multilevel",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Quan sát hình chỉ mục sơ cấp 2 mức ISAM. Chọn phát biểu ĐÚNG về chỉ mục này:",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/isam_2level.png",
+            "alt": "Chỉ mục sơ cấp 2 mức ISAM gồm 1 khối mức 2, 3 khối mức 1 và 12 khối dữ liệu (24 bản ghi)",
+            "caption": "Chỉ mục sơ cấp 2 mức ISAM"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Toàn bộ chỉ mục được lưu trữ trong đúng 4 khối trên đĩa (1 khối mức 2 và 3 khối mức 1).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Mức 1 có 15 mục chỉ mục.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chỉ mục dùng con trỏ bản ghi ở mức 2 và con trỏ khối ở mức 1.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tập tin dữ liệu chỉ có 6 bản ghi.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Đếm trực tiếp từ hình: Mức 2 (Top) có 1 khối (3 mục: 2, 35, 55), Mức 1 (Base) có 3 khối (mỗi khối 4 mục = 12 mục) → tổng cộng 4 khối chỉ mục. Cả mức 1 và mức 2 đều dùng con trỏ khối; tập tin dữ liệu có 12 khối × 2 bản ghi = 24 bản ghi.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 68 (và Câu 2 Online Test Multilevel Indexes)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-11",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "3. Multilevel Indexes",
+      "topic": "Đếm tổng số mục chỉ mục (mức 1 + mức 2) trên hình ISAM",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "isam",
+        "multilevel",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Dựa vào hình chỉ mục sơ cấp 2 mức ISAM, tính tổng số mục chỉ mục (cộng cả mức 1 và mức 2):",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/isam_2level.png",
+            "alt": "Chỉ mục sơ cấp 2 mức ISAM gồm 1 khối mức 2, 3 khối mức 1 và 12 khối dữ liệu (24 bản ghi)",
+            "caption": "Chỉ mục sơ cấp 2 mức ISAM"
+          }
+        ]
+      },
+      "answer": {
+        "accepted": [
+          "15"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Mức 1 có 12 mục (3 khối × 4 mục/khối) và mức 2 có 3 mục → tổng cộng 12 + 3 = 15 mục chỉ mục.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 68",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-12",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "3. Multilevel Indexes",
+      "topic": "Tìm bản ghi khóa 66 trên hình ISAM 2 mức",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "isam",
+        "trace"
+      ],
+      "prompt": {
+        "text": "Để tìm bản ghi có khóa = 66 trong hình ISAM 2 mức, thứ tự con trỏ nào được duyệt ở Mức 2 → Mức 1?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/isam_2level.png",
+            "alt": "Chỉ mục sơ cấp 2 mức ISAM gồm 1 khối mức 2, 3 khối mức 1 và 12 khối dữ liệu (24 bản ghi)",
+            "caption": "Chỉ mục sơ cấp 2 mức ISAM"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Mức 2 chọn mục 55 → Mức 1 (khối thứ 3) chọn mục 63 → đọc khối dữ liệu [63, 66].",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Mức 2 chọn mục 35 → Mức 1 chọn mục 51 → đọc khối dữ liệu [51, 52].",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Đọc thẳng khối dữ liệu [63, 66] mà không qua Mức 2.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Mức 2 chọn mục 2 → Mức 1 chọn mục 24.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Vì 55 ≤ 66 nên ở mức 2 theo nhánh mục 55 xuống khối 3 mức 1; tại đây 63 ≤ 66 < 71 nên theo nhánh mục 63 đọc đúng khối dữ liệu [63, 66].",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 68",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-13",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "CSDL thực tế Orders: tính bfr và b",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "real-world-db",
+        "bfr",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Hệ thống Thương mại điện tử có bảng Orders gồm r = 20.000 bản ghi cố định dài R = 100 byte, lưu trên đĩa có kích thước khối B = 1024 byte (unspanned). Cặp giá trị (bfr, số khối b) là bao nhiêu?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "bfr = 10; b = 2000 khối",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "bfr = 11; b = 1819 khối",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "bfr = 10; b = 1954 khối",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "bfr = 100; b = 200 khối",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "bfr = ⌊1024 / 100⌋ = 10 bản ghi/khối; b = ⌈20000 / 10⌉ = 2000 khối (dư 24 byte mỗi khối).",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 18–19",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-14",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "CSDL thực tế Orders: Primary index trên OrderID",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "real-world-db",
+        "primary-index",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Tiếp bảng Orders (b = 2000 khối, B = 1024 byte). Tạo Primary index trên khóa OrderID (V = 12 byte) với con trỏ khối P = 8 byte. Số khối chỉ mục b₁ và số lần đọc khối tìm kiếm lần lượt là?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "b₁ = 40 khối; cần 7 lần đọc khối.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "b₁ = 40 khối; cần 6 lần đọc khối.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "b₁ = 393 khối; cần 10 lần đọc khối.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "b₁ = 51 khối; cần 7 lần đọc khối.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Ri = 12 + 8 = 20 byte; bfri = ⌊1024 / 20⌋ = 51 mục/khối; b₁ = ⌈2000 / 51⌉ = 40 khối. Tìm kiếm nhị phân tốn ⌈log₂(40)⌉ + 1 = 6 + 1 = 7 lần đọc khối.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 56–57, 81",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-15",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "So sánh kích thước Secondary key index vs Primary index (Orders)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "hard",
+      "tags": [
+        "real-world-db",
+        "secondary-index",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Trên cùng bảng Orders (r = 20.000 bản ghi, B = 1024 byte), nếu tạo Secondary index trên một trường khóa phụ (OrderCode, V = 12 byte) với con trỏ bản ghi PR = 10 byte, chỉ mục chiếm bao nhiêu khối đĩa? (Nhập số nguyên)",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "435"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Ri = 12 + 10 = 22 byte; bfri = ⌊1024 / 22⌋ = 46 mục/khối. Vì Secondary index (key) là chỉ mục dày nên số mục = r = 20000 → số khối = ⌈20000 / 46⌉ = 435 khối (lớn gấp hơn 10 lần Primary index 40 khối!).",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 61–62, 65",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-16",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "Tính số nút con tối đa/tối thiểu của B-tree bậc p = 5",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "btree",
+        "order"
+      ],
+      "prompt": {
+        "text": "Trong một cây B-tree bậc p = 5, mỗi nút nội (không phải nút gốc) có số con trỏ cây nằm trong khoảng nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Từ 3 đến 5 con trỏ cây (và từ 2 đến 4 giá trị khóa).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Từ 1 đến 4 con trỏ cây.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Từ 2 đến 5 con trỏ cây.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Luôn cố định đúng 5 con trỏ cây.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Mỗi nút nội (khác root) của B-tree bậc p phải có ít nhất ⌈p/2⌉ = ⌈5/2⌉ = 3 con trỏ cây và tối đa p = 5 con trỏ cây (tức p−1 = 4 khóa).",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 75–76",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-17",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "Tại sao bậc p của B+-tree lớn hơn B-tree trên cùng khối B",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "btree",
+        "bplustree",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Giả sử khối đĩa B = 512 byte, khóa V = 9 byte, con trỏ cây P = 6 byte và con trỏ dữ liệu Pr = 7 byte. Công thức tìm bậc lớn nhất của nút nội B+-tree là gì?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/btree_vs_bplustree.png",
+            "alt": "So sánh cấu trúc nút nội B-Tree và nút nội/nút lá B+-Tree",
+            "caption": "So sánh cấu trúc nút B-Tree vs. B+-Tree"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "(p × 6) + ((p − 1) × 9) ≤ 512 → p = 34 (không có Pr ở nút nội).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "(p × 6) + ((p − 1) × (9 + 7)) ≤ 512 → p = 23.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "p × (9 + 6 + 7) ≤ 512 → p = 23.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "p = 512 / 9 = 56.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Nút nội B+-tree không chứa con trỏ dữ liệu Pr nên 15p − 9 ≤ 512 ⇒ 15p ≤ 521 ⇒ p = 34 (trong khi B-tree phải chứa thêm Pr nên bậc chỉ đạt 23!).",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 76–77",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-18",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Tính phần byte lãng phí ở mỗi khối (unspanned)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "bfr",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Với B = 512 byte và bản ghi dài R = 116 byte (unspanned, bfr = 4), có bao nhiêu byte bị bỏ trống lãng phí ở cuối mỗi khối đĩa?",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "48"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Byte lãng phí = B − (bfr × R) = 512 − (4 × 116) = 512 − 464 = 48 byte.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 18–19",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-19",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Chọn loại chỉ mục phù hợp cho tình huống thực tế (Ngân hàng)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "real-world-db",
+        "index-selection"
+      ],
+      "prompt": {
+        "text": "Bảng GiaoDịch của ngân hàng đã được sắp xếp vật lý trên đĩa theo cột khóa chính MaGD. Nay ngân hàng cần tăng tốc truy vấn tìm theo cột SoTaiKhoan (không sắp thứ tự, không phải khóa). Ta nên tạo thêm loại chỉ mục nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Primary index thứ hai trên SoTaiKhoan.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Clustering index trên SoTaiKhoan mà giữ nguyên thứ tự theo MaGD.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Secondary index trên trường nonkey SoTaiKhoan.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không thể tạo thêm bất kỳ chỉ mục nào nữa.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "File chỉ có 1 thứ tự vật lý duy nhất (theo MaGD) nên không thể thêm Primary/Clustering index khác; ta dùng Secondary index trên SoTaiKhoan.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 61–64",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-20",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "So sánh tốc độ tìm kiếm bằng Heap vs Hashing",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "hashing",
+        "file-org"
+      ],
+      "prompt": {
+        "text": "Tổ chức tập tin băm (Hashed file) rất nhanh cho truy vấn so sánh bằng (=) theo khóa băm, nhưng không phù hợp cho truy vấn theo khoảng (range query như Salary BETWEEN 20000 AND 30000).",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Hàm băm phân tán các giá trị khóa gần nhau vào các bucket khác nhau ngẫu nhiên nên không duyệt theo khoảng thứ tự được.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 29–35",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-21",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Xác định chiến lược xử lý đụng độ (Collision resolution) trong Hashing",
+      "category": "exercise",
+      "type": "multi_select",
+      "difficulty": "easy",
+      "tags": [
+        "hashing",
+        "collision",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những phương pháp nào sau đây dùng để giải quyết đụng độ (collision) khi bucket trong Hashed file bị đầy?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Open addressing (dò mở sang ô/bucket kế tiếp).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Chaining (nối danh sách các khối tràn overflow blocks).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Multiple hashing (dùng thêm hàm băm thứ hai).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Bỏ qua bản ghi mới không lưu nữa.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Ba chiến lược chuẩn giải quyết đụng độ được nêu trong slide gồm open addressing, chaining và multiple hashing.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 33–35",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-22",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "1. Data Storage",
+      "topic": "Đánh giá dung lượng hiệu dụng RAID 1 vs RAID 5",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "raid",
+        "calculation"
+      ],
+      "prompt": {
+        "text": "Một máy chủ CSDL dùng 4 ổ đĩa giống hệt nhau (mỗi ổ 1 TB). Tổng dung lượng lưu trữ dữ liệu hữu ích của RAID 1 (mirroring) so với RAID 5 (parity phân tán) lần lượt là?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "RAID 1: 2 TB; RAID 5: 3 TB.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "RAID 1: 4 TB; RAID 5: 2 TB.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "RAID 1: 3 TB; RAID 5: 3 TB.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "RAID 1: 1 TB; RAID 5: 4 TB.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "RAID 1 sao chép đôi nên còn N/2 = 2 TB; RAID 5 dùng tương đương 1 ổ cho parity phân tán nên còn N − 1 = 3 TB.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 41–47",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-23",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "2. Single-Level Ordered Indexes",
+      "topic": "Kiểm tra số lượng Primary/Clustering index tối đa trên 1 file",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "primary-index",
+        "clustering-index"
+      ],
+      "prompt": {
+        "text": "Trên cùng một tập tin dữ liệu vật lý, ta có thể định nghĩa đồng thời cả 1 chỉ mục sơ cấp (trên khóa chính) và 1 chỉ mục cụm (trên phòng ban).",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai! Cả hai đều đòi hỏi file dữ liệu được sắp xếp vật lý theo trường chỉ mục; mỗi file chỉ có 1 thứ tự vật lý duy nhất nên chỉ có tối đa 1 Primary HOẶC 1 Clustering index.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 55–61",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "6-EX-24",
+      "chapter": "6_DataStorageIndexingStructures",
+      "section": "4. B-Trees and B+-Trees",
+      "topic": "Kiểm chứng câu hỏi truy vấn miền trên B-tree vs B+-tree",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "bplustree",
+        "range-query"
+      ],
+      "prompt": {
+        "text": "Với truy vấn 'Lấy tất cả hóa đơn từ ngày 01/11/2026 đến 30/11/2026 theo thứ tự tăng dần', cấu trúc chỉ mục nào tối ưu nhất?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/6_DataStorageIndexingStructures/btree_vs_bplustree.png",
+            "alt": "So sánh cấu trúc nút nội B-Tree và nút nội/nút lá B+-Tree",
+            "caption": "So sánh cấu trúc nút B-Tree vs. B+-Tree"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B+-tree (tìm lá 01/11 rồi đi thẳng theo liên kết Pnext tới 30/11).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Hashed file trên cột ngày hóa đơn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Heap (unordered) file.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "B-tree thường (phải duyệt đi duyệt lại qua các nút nội).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "B+-tree kết hợp tìm kiếm logarit xuống nút lá đầu tiên rồi duyệt ngang qua con trỏ Pnext cho tới hết khoảng ngày cần lấy.",
+        "slideRef": "6_DataStorageIndexingStructures.pdf tr. 77–79",
+        "trapNote": null
+      }
+    }
+  ]
+}

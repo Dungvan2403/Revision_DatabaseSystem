@@ -1,0 +1,2055 @@
+{
+  "chapter": "7_DatabaseSecurity",
+  "title": "7: Database Security (C.I.A, DAC, MAC/Bell-LaPadula, RBAC, Encryption & PKI)",
+  "sourceSummary": "../slide/summaries/7_DatabaseSecurity.pdf",
+  "sourceSlides": [
+    "../slide/7_DatabaseSecurity.pdf"
+  ],
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "7-TH-01",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Các cơ chế xác thực người dùng (phong cách DBsec TEST Q1)",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "easy",
+      "tags": [
+        "authentication",
+        "bkel-quiz",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Theo đề DBsec TEST CO2013, những cơ chế nào sau đây được dùng để xác thực người dùng (user authentication)?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Something the user possesses (thứ người dùng sở hữu: thẻ từ, OTP token...).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Something the user is (sinh trắc học: vân tay, khuôn mặt...).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Where the user is (vị trí địa lý/mạng của người dùng).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Something the user does NOT know (thứ người dùng không biết).",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Khớp đúng Câu 1 đề DBsec TEST CO2013: (b) something the user possesses, (c) something the user is và (d) where the user is (cùng với something the user knows như mật khẩu).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 5 (và Câu 1 DBsec TEST)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-02",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Bộ ba nghịch đảo của C.I.A trong quản trị rủi ro (DBsec TEST Q3)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "cia",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Bộ ba nghịch đảo (inverse) của Confidentiality, Integrity và Availability (C.I.A) trong quản trị rủi ro là gì?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/cia_triad.png",
+            "alt": "Bộ ba mục tiêu bảo mật C.I.A và bộ ba nghịch đảo rủi ro Disclosure, Alteration, Destruction",
+            "caption": "Bộ ba C.I.A và nghịch đảo rủi ro"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Misuse, exposure, destruction",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Authorization, non-repudiation, integrity",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Disclosure, alteration, destruction",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Confidentiality, integrity, availability",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Đối lập trực tiếp: Confidentiality ↔ Disclosure (tiết lộ trái phép), Integrity ↔ Alteration (sửa đổi trái phép), Availability ↔ Destruction (phá hủy).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 9–10 (và Câu 3 DBsec TEST)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-03",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Giới hạn của Access Control (DBsec TEST Q2)",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "access-control",
+        "flow-control",
+        "bkel-quiz",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Theo đề DBsec TEST CO2013, Access Control có thể / KHÔNG thể làm gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể giới hạn quyền thao tác của người dùng (Can constrain the rights of a user).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Không thể tự mình giới hạn luồng thông tin chảy bên trong hệ thống (Cannot constrain the flow of information).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Có thể tự động ngăn mọi kênh ngầm mà không cần Flow Control.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không thể giới hạn quyền truy cập của người dùng.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "text": "Access control giới hạn quyền của user (chủ thể có được đọc/ghi đối tượng hay không), nhưng không kiểm soát được luồng thông tin sau khi đã đọc (như Trojan Horse sao chép dữ liệu) — việc đó thuộc Flow Control.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 12–14, 42 (và Câu 2 DBsec TEST)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-04",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Ghép cặp 4 biện pháp đối phó bảo mật (Countermeasures)",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "countermeasures",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi biện pháp đối phó bảo mật ở cột trái với đúng mục tiêu/bài toán mà nó giải quyết ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "Access control",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "Inference control",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "Flow control",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "Encryption",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Ngăn thông tin rò rỉ qua kênh ngầm (covert channels) tới người không được phép",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Bảo vệ dữ liệu nhạy cảm truyền qua mạng bằng thuật toán mã hóa/giải mã",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Kiểm soát tài khoản và mật khẩu đăng nhập vào DBMS",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "Bảo vệ CSDL thống kê trước việc suy diễn dữ liệu cá nhân từ các truy vấn tổng hợp",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R4",
+        "L3": "R1",
+        "L4": "R2"
+      },
+      "explanation": {
+        "text": "Khớp trực tiếp 4 biện pháp đối phó trên slide tr. 9, 12–15.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 9, 12–15",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-05",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Database audit và Audit trail",
+      "category": "theory",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "audit",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Nhật ký cơ sở dữ liệu (database log) được sử dụng chủ yếu cho mục đích bảo mật và kiểm toán được gọi là gì? (2 từ tiếng Anh)",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "audit trail",
+          "Audit trail"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Theo slide tr. 20: database log dùng chủ yếu cho mục đích bảo mật gọi là audit trail.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 20",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-06",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Bốn quyền năng chính của DBA (tr. 17)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "dba",
+        "access-control"
+      ],
+      "prompt": {
+        "text": "Trong bốn hành động chính của tài khoản DBA (1. Account creation, 2. Privilege granting, 3. Privilege revocation, 4. Security level assignment), hành động nào phục vụ trực tiếp cho cơ chế kiểm soát bắt buộc (MAC)?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "1. Account creation",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "2. Privilege granting",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "3. Privilege revocation",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "4. Security level assignment",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "text": "Slide tr. 17 phân rõ: hành động 1 là access control, hành động 2 và 3 là discretionary (DAC), hành động 4 (gán mức bảo mật) là mandatory (MAC).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 17",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-07",
+      "chapter": "7_DatabaseSecurity",
+      "section": "2. DAC",
+      "topic": "Hai mức đặc quyền của DAC và Access Matrix",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "medium",
+      "tags": [
+        "dac",
+        "access-matrix",
+        "sql-server",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi khái niệm trong mô hình Access Matrix (DAC) với đúng Catalog View tương ứng trong SQL Server (slide tr. 28).",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "Subject (User/Role)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "Object (Securable)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "Access Rights",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "sys.database_permissions",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "sys.database_principals",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "sys.objects, sys.schemas",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R2",
+        "L2": "R3",
+        "L3": "R1"
+      },
+      "explanation": {
+        "text": "Khớp trực tiếp bảng ánh xạ DAC trong SQL Server ở slide tr. 28.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 28",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-08",
+      "chapter": "7_DatabaseSecurity",
+      "section": "2. DAC",
+      "topic": "Điều kiện để tạo View trên các bảng",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "dac",
+        "view"
+      ],
+      "prompt": {
+        "text": "Để tạo được một khung nhìn (View), tài khoản phải có quyền SELECT trên tất cả các quan hệ tham gia trong định nghĩa View đó.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng theo lưu ý slide tr. 26.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 26",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-09",
+      "chapter": "7_DatabaseSecurity",
+      "section": "2. DAC",
+      "topic": "Định nghĩa Trojan Horse (DBsec TEST Q7)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "trojan-horse",
+        "dac",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Trong bảo mật thông tin, thuật ngữ 'Trojan Horse' dùng để chỉ điều gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Một chương trình hoặc thủ tục trông hữu ích nhưng ẩn chứa tác dụng phụ/hành vi độc hại.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Một loại phần mềm tự động gửi thư rác hàng loạt.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Một khóa công khai bị hết hạn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Một bảng ảo dẫn xuất từ nhiều bảng gốc.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Khớp đúng Câu 7 đề DBsec TEST CO2013: Trojan Horse là chương trình có vẻ hữu ích nhưng lén thực hiện hành vi độc hại (như sao chép bí mật sang file công khai trong DAC).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 42–45 (và Câu 7 DBsec TEST)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-10",
+      "chapter": "7_DatabaseSecurity",
+      "section": "2. DAC",
+      "topic": "Quyền REFERENCES trong DAC",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "dac",
+        "references"
+      ],
+      "prompt": {
+        "text": "Quyền REFERENCES trên bảng R cho phép tài khoản tham chiếu tới R (hoặc các thuộc tính cụ thể của R) khi khai báo các ràng buộc toàn vẹn như khóa ngoại.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng theo định nghĩa quyền REFERENCES trên slide tr. 25.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 25",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-11",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "Mô hình nào CHỈ tập trung vào tính bí mật (DBsec TEST Q6)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "mac",
+        "bell-lapadula",
+        "biba",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Mô hình bảo mật nào sau đây CHỈ tập trung vào tính bí mật (confidentiality)?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/blp_diagram.png",
+            "alt": "Sơ đồ mô hình Bell-LaPadula với các mức TS, S, C, U và hai quy tắc No Read-Up, No Write-Down",
+            "caption": "Mô hình Bell-LaPadula (MAC)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Biba và Clark-Wilson",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Clark-Wilson",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Bell-LaPadula",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Biba",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Bell-LaPadula tập trung vào confidentiality (No Read-Up, No Write-Down); còn Biba và Clark-Wilson tập trung vào integrity (toàn vẹn).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 47–48 (và Câu 6 DBsec TEST)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-12",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "Hai tính chất Simple Security & Star Property (Bell-LaPadula)",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "medium",
+      "tags": [
+        "mac",
+        "bell-lapadula",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Những điều kiện nào sau đây ĐÚNG trong mô hình Bell-LaPadula?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/blp_diagram.png",
+            "alt": "Sơ đồ mô hình Bell-LaPadula với các mức TS, S, C, U và hai quy tắc No Read-Up, No Write-Down",
+            "caption": "Mô hình Bell-LaPadula (MAC)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Simple security property (No Read-Up): chủ thể S chỉ đọc được O khi class(S) >= class(O).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Star property / *-property (No Write-Down): chủ thể S chỉ ghi được vào O khi class(S) <= class(O).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Thứ bậc mức bảo mật giảm dần: TS ≥ S ≥ C ≥ U.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Người dùng mức TS được phép ghi trực tiếp dữ liệu xuống tệp mức U.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Cả 3 ý (a), (b), (c) đúng theo slide tr. 48. Ý (d) vi phạm *-property (No Write-Down) vì TS > U.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 48",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-13",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "Khái niệm Polyinstantiation trong Multilevel Relation",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "mac",
+        "polyinstantiation"
+      ],
+      "prompt": {
+        "text": "Trong quan hệ đa mức (Multilevel relation), hiện tượng Polyinstantiation là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Cho phép nhiều bộ dữ liệu có cùng giá trị khóa biểu kiến (apparent key) nhưng mang giá trị thuộc tính khác nhau ứng với các mức phân loại bảo mật khác nhau.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Việc xóa toàn bộ bảng khi có lỗi bảo mật.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Cấm hoàn toàn người dùng mức C cập nhật bảng.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Việc gộp nhiều bảng thành 1 bảng không có khóa chính.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Đúng theo định nghĩa slide tr. 57 và ví dụ cập nhật dòng Smith của user mức C ở tr. 58–59.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 57–59",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-14",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "Toàn vẹn thực thể (Entity Integrity) trong Multilevel Relation",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "mac",
+        "multilevel-relation"
+      ],
+      "prompt": {
+        "text": "Trong một Multilevel relation, mọi thuộc tính khác thuộc cùng bộ phải có nhãn bảo mật lớn hơn hoặc bằng (>=) nhãn của khóa biểu kiến (apparent key).",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng theo slide tr. 57, nhằm đảm bảo người dùng luôn thấy được khóa biểu kiến nếu họ được phép thấy bất kỳ phần nào của bộ đó.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 57",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-15",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "So sánh độ linh hoạt giữa DAC và MAC",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "dac",
+        "mac"
+      ],
+      "prompt": {
+        "text": "MAC linh hoạt hơn DAC và phù hợp hơn với đại đa số ứng dụng thương mại, còn DAC chỉ dùng cho quân sự.",
+        "code": null,
+        "images": []
+      },
+      "answer": false,
+      "explanation": {
+        "text": "Sai (bị đảo ngược). DAC linh hoạt và phổ biến hơn trong thực tế (nhưng yếu trước Trojan Horse), còn MAC bảo mật chặt nhưng quá cứng nhắc nên chủ yếu dùng cho môi trường đặc thù.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 60–61",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-16",
+      "chapter": "7_DatabaseSecurity",
+      "section": "4. RBAC",
+      "topic": "Nguyên lý cốt lõi của RBAC",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "rbac"
+      ],
+      "prompt": {
+        "text": "Phát biểu nào sau đây mô tả ĐÚNG nhất về Role-Based Access Control (RBAC)?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/rbac_scenario.png",
+            "alt": "Quy trình phê duyệt chứng từ chi phí theo vai trò Clerk, Supervisor, Auditor",
+            "caption": "Kịch bản RBAC thực tế (Xử lý chứng từ)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Quyền được gắn vào các vai trò (roles) và người dùng được gán vào vai trò thích hợp; hỗ trợ phân cấp vai trò và ràng buộc thời gian.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Chỉ cho phép gán quyền theo địa chỉ IP của từng máy trạm.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Không thể dùng GRANT và REVOKE với vai trò.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Hoàn toàn không phù hợp với ứng dụng web quy mô lớn.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Theo slide tr. 63–65, RBAC gắn quyền cho role (tạo bằng CREATE ROLE), hỗ trợ role hierarchy và temporal constraints, rất lý tưởng cho ứng dụng doanh nghiệp và web.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 63–65",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-17",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Symmetric vs Asymmetric cryptography",
+      "category": "theory",
+      "type": "matching",
+      "difficulty": "easy",
+      "tags": [
+        "encryption",
+        "matching"
+      ],
+      "prompt": {
+        "text": "Ghép mỗi thuật toán/thuộc tính mã hóa ở cột trái với đúng nhóm hoặc đặc điểm ở cột phải.",
+        "code": null,
+        "images": []
+      },
+      "leftItems": [
+        {
+          "id": "L1",
+          "text": "DES",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L2",
+          "text": "AES (Rijndael)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L3",
+          "text": "RSA",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "L4",
+          "text": "Symmetric key",
+          "code": null,
+          "image": null
+        }
+      ],
+      "rightItems": [
+        {
+          "id": "R1",
+          "text": "Mã hóa bất đối xứng (Rivest, Shamir, Adleman)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R2",
+          "text": "Dùng chung một khóa KE = KD, tốc độ nhanh",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R3",
+          "text": "Khối 64 bit, khóa 56 bit",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "R4",
+          "text": "Thay thế DES; khóa 128, 192 hoặc 256 bit",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": {
+        "L1": "R3",
+        "L2": "R4",
+        "L3": "R1",
+        "L4": "R2"
+      },
+      "explanation": {
+        "text": "Khớp trực tiếp các đặc điểm DES, AES, RSA và mã hóa đối xứng trên slide tr. 69–73.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 69–73",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-18",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Bài toán toán học nền tảng của RSA (DBsec TEST Q8)",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "rsa",
+        "encryption",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Tính bảo mật của hệ mật RSA dựa trên bài toán khó toán học nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Tìm số nguyên tố lớn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Nhân hai số nguyên tố lớn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Lũy thừa số lớn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Phân tích thừa số của số nguyên lớn (Factorization of big numbers).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "Tính logarit rời rạc.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "text": "Nhân hai số nguyên tố lớn thì dễ, nhưng phân tích tích n = p·q ngược lại thành thừa số nguyên tố p, q rất khó — đó là nền tảng bảo mật của RSA.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 73 (và Câu 8 DBsec TEST)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-19",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Ba thành phần của Digital Certificate (tr. 80)",
+      "category": "theory",
+      "type": "multi_select",
+      "difficulty": "easy",
+      "tags": [
+        "pki",
+        "certificate",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Theo slide tr. 80, một chứng chỉ số (digital certificate) bao gồm những thành phần nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Một khóa công khai (public key).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Thông tin định danh chứng chỉ (name, ID...).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Một hoặc nhiều chữ ký số (digital signatures).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Khóa bí mật (private key) của người sở hữu.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "Chứng chỉ số công khai chứa public key, thông tin định danh và chữ ký số (của CA). Tuyệt đối KHÔNG bao giờ chứa private key!",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 79–80",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-20",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Chữ ký số dùng khóa nào để ký và kiểm chứng",
+      "category": "theory",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "digital-signature",
+        "pki"
+      ],
+      "prompt": {
+        "text": "Quan sát sơ đồ Chữ ký số trong hình. Khi người gửi ký văn bản và mọi người kiểm chứng chữ ký đó, hai khóa được dùng theo đúng thứ tự là gì?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/pki_digital_sig.png",
+            "alt": "Cơ chế chữ ký số ký bằng Private Key và kiểm chứng bằng Public Key",
+            "caption": "Cơ chế Chữ ký số (Digital Signature)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Ký bằng Private Key của người gửi; kiểm chứng bằng Public Key của người gửi.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Ký bằng Public Key của người gửi; kiểm chứng bằng Private Key của người gửi.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Ký bằng Public Key của người nhận; kiểm chứng bằng Public Key của người nhận.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Cả ký và kiểm chứng đều dùng chung một mật khẩu.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Chữ ký số đảo chiều so với mã hóa bảo mật: người gửi ký bằng Private Key (chỉ mình họ có), người nhận kiểm chứng bằng Public Key của người gửi.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 77–78",
+        "trapNote": "Đừng nhầm với mã hóa tin nhắn (mã hóa bằng Public Key người nhận, giải mã bằng Private Key người nhận)!"
+      }
+    },
+    {
+      "id": "7-TH-21",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Triple DES tương thích ngược với DES",
+      "category": "theory",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "encryption",
+        "3des"
+      ],
+      "prompt": {
+        "text": "Trong công thức mã hóa Triple DES c ← E_{k1}(D_{k2}(E_{k1}(m))), khi chọn k1 = k2 thì kết quả tương thích ngược với thuật toán DES đơn.",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng! Vì D_{k1}(E_{k1}(m)) = m nên toàn bộ biểu thức rút gọn thành E_{k1}(m).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 71",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-TH-22",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Vai trò của CA trong PKI",
+      "category": "theory",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "pki",
+        "ca",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Trong hạ tầng khóa công khai (PKI), từ viết tắt CA dùng để chỉ tổ chức đáng tin cậy cấp phát chứng chỉ khóa công khai có tên đầy đủ tiếng Anh là gì?",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "Certificate Authority",
+          "certificate authority"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "CA là viết tắt của Certificate Authority (tr. 75–76).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 75–76",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-01",
+      "chapter": "7_DatabaseSecurity",
+      "section": "4. RBAC",
+      "topic": "Tình huống phê duyệt chứng từ chi phí (DBsec TEST Q5)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "rbac",
+        "real-world-db",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Bộ phận kế toán của một tổ chức lớn xử lý chứng từ chi phí theo quy trình như hình: mỗi chứng từ do kế toán viên (Clerk) nhập, người giám sát (Supervisor) xác minh, rồi kiểm toán viên (Auditor) đối chiếu trước khi xuất séc. Kỹ thuật kiểm soát truy cập nào PHÙ HỢP NHẤT?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/rbac_scenario.png",
+            "alt": "Quy trình phê duyệt chứng từ chi phí theo vai trò Clerk, Supervisor, Auditor",
+            "caption": "Kịch bản RBAC thực tế (Xử lý chứng từ)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "MAC",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "DAC",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chỉ dùng mật khẩu",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Take-Grant AC model",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "e",
+          "text": "RBAC (Role-Based Access Control)",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "e",
+      "explanation": {
+        "text": "Mỗi khâu trong quy trình gắn liền với một vai trò chức năng rõ ràng (Clerk, Supervisor, Auditor) và có nhiều nhân viên đảm nhiệm từng vai trò → RBAC phù hợp nhất (Câu 5 DBsec TEST CO2013).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 63–65 (và Câu 5 DBsec TEST)",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-02",
+      "chapter": "7_DatabaseSecurity",
+      "section": "4. RBAC",
+      "topic": "Rule-based access control liên quan tới loại nào (DBsec TEST Q4)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "hard",
+      "tags": [
+        "dac",
+        "rbac",
+        "bkel-quiz"
+      ],
+      "prompt": {
+        "text": "Công ty X định triển khai cơ chế kiểm soát truy cập dựa trên quy tắc (rule-based access control) để bảo vệ tài sản thông tin. Theo đề DBsec TEST CO2013, cơ chế này thường gắn liền với những loại kiểm soát truy cập nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ DAC",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "DAC và RBAC",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Chỉ MAC",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Token-oriented AC",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Khớp đúng Câu 4 đề DBsec TEST CO2013: (a) Discretionary Access Control và (d) RBAC.",
+        "slideRef": "Câu 4 DBsec TEST CO2013",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-03",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "Kiểm tra quyền đọc/ghi theo Bell-LaPadula (Bệnh viện/Quân sự)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "mac",
+        "bell-lapadula",
+        "scenario"
+      ],
+      "prompt": {
+        "text": "Trong hệ thống bảo mật dùng Bell-LaPadula (TS ≥ S ≥ C ≥ U), nhân viên Alice có mức tin cậy là Secret (S). Alice được phép thực hiện thao tác nào sau đây?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/blp_diagram.png",
+            "alt": "Sơ đồ mô hình Bell-LaPadula với các mức TS, S, C, U và hai quy tắc No Read-Up, No Write-Down",
+            "caption": "Mô hình Bell-LaPadula (MAC)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Đọc tài liệu mức Top Secret (TS).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Ghi vào tài liệu mức Confidential (C).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Đọc tài liệu mức Confidential (C) và ghi vào tài liệu mức Top Secret (TS).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Đọc tài liệu mức TS và ghi xuống tài liệu mức U.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Với class(Alice) = S: đọc xuống (S ≥ C) được phép (thỏa Simple Security); ghi lên (S ≤ TS) được phép (thỏa *-property). Ý (a) vi phạm No Read-Up; ý (b) vi phạm No Write-Down.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 48",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-04",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "Xác định TC của một bộ dữ liệu trong Multilevel Relation",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "mac",
+        "multilevel-relation"
+      ],
+      "prompt": {
+        "text": "Cho một bộ dữ liệu trong Multilevel Relation EMPLOYEE(Name, C1, Salary, C2, JobPerf, C3, TC) có nhãn Name: U, Salary: C, JobPerf: S. Giá trị nhãn bảo mật cả bộ (TC) phải là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "U (mức thấp nhất)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "C (mức trung bình)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "S (mức cao nhất trong các Ci của bộ)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "TS",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Theo slide tr. 52, TC là mức phân loại cao nhất trong tất cả các nhãn thuộc tính Ci của bộ đó: max(U, C, S) = S.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 52",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-05",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "Thấy gì khi SELECT * với mức bảo mật thấp hơn trong Multilevel Relation",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "mac",
+        "multilevel-relation"
+      ],
+      "prompt": {
+        "text": "Một bộ EMPLOYEE có khóa biểu kiến Name (mức U), Salary (mức C) = 40000, và JobPerf (mức S) = 'Fair'. Khi người dùng mức Confidential (C) chạy SELECT * FROM EMPLOYEE;, họ thấy gì ở cột JobPerf?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "'Fair'",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "NULL (vì C < S nên không được phép đọc lên trên).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Cả dòng biến mất hoàn toàn dù Name ở mức U.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Tự động đổi thành 'Good'.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Người dùng mức C thấy được Name (U ≤ C) và Salary (C ≤ C), nhưng không thấy được JobPerf (S > C) nên cột đó hiển thị NULL (theo nguyên tắc No Read-Up).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 53–56",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-06",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "Nhận diện kịch bản Polyinstantiation khi UPDATE",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "medium",
+      "tags": [
+        "mac",
+        "polyinstantiation"
+      ],
+      "prompt": {
+        "text": "Người dùng mức C thấy cột JobPerf của Smith là NULL (do bản gốc mức S bị ẩn), nên chạy UPDATE EMPLOYEE SET Job_performance = 'Excellent' WHERE Name = 'Smith';. Để không ghi đè mất dữ liệu mức S, DBMS tạo thêm một bộ Smith thứ hai ở mức C (polyinstantiation).",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng hoàn toàn theo ví dụ Polyinstantiation ở slide tr. 58–59.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 58–59",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-07",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Xác định mối đe dọa thuộc nhóm nào trong C.I.A (E-commerce)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "cia",
+        "real-world-db"
+      ],
+      "prompt": {
+        "text": "Tin tặc tấn công DDoS làm sập máy chủ CSDL của trang thương mại điện tử khiến khách hàng không thể đặt mua hàng trong 3 giờ. Thuộc tính nào trong bộ ba C.I.A bị vi phạm trực tiếp?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/cia_triad.png",
+            "alt": "Bộ ba mục tiêu bảo mật C.I.A và bộ ba nghịch đảo rủi ro Disclosure, Alteration, Destruction",
+            "caption": "Bộ ba C.I.A và nghịch đảo rủi ro"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Confidentiality (Tính bí mật)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Integrity (Tính toàn vẹn)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Availability (Tính sẵn sàng)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Polyinstantiation",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Availability đảm bảo hệ thống luôn sẵn sàng cho người dùng hợp pháp; tấn công làm gián đoạn/sập hệ thống vi phạm trực tiếp Availability.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 9–10",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-08",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Nhận diện bài toán Inference Control trên CSDL Thống kê",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "inference-control",
+        "statistical-db"
+      ],
+      "prompt": {
+        "text": "Một nhà phân tích không có quyền xem lương từng cá nhân, nhưng chạy hai truy vấn: (1) AVG(Salary) của cả phòng 5 (4 người) và (2) AVG(Salary) của 3 nam nhân viên phòng 5, từ đó suy ngược chính xác mức lương của nhân viên nữ duy nhất ở phòng 5. Cần biện pháp đối phó nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Inference control (kiểm soát suy diễn).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "RAID 5.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Primary index.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Triple DES.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Đây là ví dụ kinh điển của lỗ hổng CSDL thống kê, cần áp dụng biện pháp inference control (tr. 13).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 13",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-09",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Nhận diện vi phạm Integrity (Alteration)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "cia",
+        "integrity",
+        "real-world-db"
+      ],
+      "prompt": {
+        "text": "Một kẻ xâm nhập sửa đổi trái phép số tiền trong giao dịch ngân hàng từ 1.000.000 đồng thành 100.000.000 đồng. Đây là vi phạm mục tiêu nào trong C.I.A?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/cia_triad.png",
+            "alt": "Bộ ba mục tiêu bảo mật C.I.A và bộ ba nghịch đảo rủi ro Disclosure, Alteration, Destruction",
+            "caption": "Bộ ba C.I.A và nghịch đảo rủi ro"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Confidentiality (Disclosure)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Integrity (Alteration)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Availability (Destruction)",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Authentication",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "text": "Sửa đổi trái phép dữ liệu (alteration) vi phạm trực tiếp tính toàn vẹn (Integrity).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 9–10",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-10",
+      "chapter": "7_DatabaseSecurity",
+      "section": "2. DAC",
+      "topic": "Giải quyết giới hạn đọc của Trojan Horse trong DAC",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "dac",
+        "mac",
+        "trojan-horse"
+      ],
+      "prompt": {
+        "text": "Bob không được phép đọc tệp mật Y của Alice trong DAC, nhưng Alice vô tình chạy một phần mềm tiện ích chứa Trojan Horse khiến nội dung Y bị sao chép sang tệp công khai X mà Bob đọc được. Tại sao MAC chặn được tấn công này?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/blp_diagram.png",
+            "alt": "Sơ đồ mô hình Bell-LaPadula với các mức TS, S, C, U và hai quy tắc No Read-Up, No Write-Down",
+            "caption": "Mô hình Bell-LaPadula (MAC)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì quy tắc *-property (No Write-Down) của MAC cấm chương trình chạy dưới quyền mức cao của Alice ghi dữ liệu xuống tệp X có mức thấp hơn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Vì MAC dùng mật khẩu dài hơn DAC.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Vì MAC tự động xóa tệp Y.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Vì MAC không cho phép tạo tài khoản Bob.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Chính quy tắc No Write-Down (*-property) ngăn chặn chương trình bị cài Trojan Horse ghi rò rỉ dữ liệu từ mức cao (Y) xuống mức thấp (X).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 42–51",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-11",
+      "chapter": "7_DatabaseSecurity",
+      "section": "2. DAC",
+      "topic": "Lần vết REVOKE dây chuyền (Slide tr. 39)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "dac",
+        "revoke",
+        "grant-option"
+      ],
+      "prompt": {
+        "text": "A1 sở hữu bảng EMPLOYEE, cấp SELECT WITH GRANT OPTION cho A3; A3 cấp SELECT WITH GRANT OPTION cho A4; A4 cấp SELECT cho A5. Sau đó A1 chạy: REVOKE SELECT ON EMPLOYEE FROM A3;. Những tài khoản nào bị thu hồi quyền?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ mình A3.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "A3 và A4 (A5 vẫn giữ quyền).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Cả A3, A4 và A5 đều tự động bị thu hồi quyền theo dây chuyền.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không ai bị thu hồi.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "text": "Theo slide tr. 32 & 39, thu hồi quyền gốc từ A3 kéo theo thu hồi tự động mọi quyền đã lan truyền dọc theo chuỗi A3 → A4 → A5.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 32, 39",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-12",
+      "chapter": "7_DatabaseSecurity",
+      "section": "2. DAC",
+      "topic": "Viết lệnh tạo View hạn chế quyền xem lương (Bệnh viện)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "dac",
+        "view",
+        "real-world-db"
+      ],
+      "prompt": {
+        "text": "Chủ sở hữu bảng BệnhNhân(MaBN, HoTen, DiaChi, KetQuaHIV) muốn lễ tân CHỈ được xem MaBN, HoTen, DiaChi (giấu cột KetQuaHIV). Cách cấp quyền đúng trong SQL là?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo VIEW chứa 3 cột (MaBN, HoTen, DiaChi) rồi GRANT SELECT trên View đó cho lễ tân.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "GRANT SELECT ON BệnhNhân (MaBN, HoTen, DiaChi) TO LeTan;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "REVOKE SELECT ON BệnhNhân (KetQuaHIV) FROM LeTan;",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "GRANT UPDATE ON BệnhNhân (MaBN) TO LeTan;",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Vì quyền SELECT không áp dụng trực tiếp theo từng thuộc tính (slide tr. 41), giải pháp chuẩn là tạo View rồi cấp SELECT trên View đó.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 30, 40–41",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-13",
+      "chapter": "7_DatabaseSecurity",
+      "section": "4. RBAC",
+      "topic": "Lệnh quản lý vai trò (CREATE ROLE / DESTROY ROLE)",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "rbac",
+        "fill-blank"
+      ],
+      "prompt": {
+        "text": "Điền lệnh SQL chuẩn (2 từ) được slide tr. 63 dùng để xóa một vai trò trong RBAC (trái nghĩa với CREATE ROLE):",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "DESTROY ROLE",
+          "destroy role",
+          "DROP ROLE",
+          "drop role"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "Slide tr. 63 ghi trực tiếp: CREATE ROLE và DESTROY ROLE (một số DBMS thực tế như SQL Server dùng DROP ROLE).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 63",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-14",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Cách gửi tin bảo mật dùng mã hóa lai (Hybrid encryption tr. 74)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "encryption",
+        "pki",
+        "hybrid"
+      ],
+      "prompt": {
+        "text": "Trong sơ đồ mã hóa lai (slide tr. 74 & 76), khi người gửi S muốn gửi một file dữ liệu lớn an toàn cho người nhận R, cách kết hợp tối ưu là gì?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Dùng khóa đối xứng để mã hóa nhanh nội dung dữ liệu, và dùng Public Key của người nhận R để mã hóa khóa đối xứng đó.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Dùng Private Key của người gửi để mã hóa toàn bộ file lớn.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Gửi trực tiếp khóa đối xứng dạng plaintext qua email.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Dùng Public Key của chính người gửi để mã hóa dữ liệu.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Mã hóa đối xứng nhanh nên mã hóa nội dung lớn; mã hóa bất đối xứng an toàn nên dùng Public Key của R để bọc khóa đối xứng (chỉ R có Private Key giải được).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 74, 76",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-15",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Kích thước khóa hợp lệ của thuật toán AES",
+      "category": "exercise",
+      "type": "multi_select",
+      "difficulty": "easy",
+      "tags": [
+        "aes",
+        "encryption",
+        "multi-select"
+      ],
+      "prompt": {
+        "text": "(Chọn nhiều đáp án) Theo slide tr. 72, thuật toán AES (Rijndael) hỗ trợ những kích thước khóa (key size) nào?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "128 bit",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "192 bit",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "256 bit",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "56 bit",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": {
+        "text": "AES hỗ trợ 128, 192 hoặc 256 bit. 56 bit là độ dài khóa của chuẩn DES cũ.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 71–72",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-16",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Tại sao chữ ký số cần kèm Timestamp (tr. 77)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "medium",
+      "tags": [
+        "digital-signature"
+      ],
+      "prompt": {
+        "text": "Theo slide tr. 77, để đảm bảo chữ ký số của mỗi lần ký văn bản đều khác nhau, chữ ký số thường được tạo như một hàm của nội dung thông điệp kết hợp với thành phần nào?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/pki_digital_sig.png",
+            "alt": "Cơ chế chữ ký số ký bằng Private Key và kiểm chứng bằng Public Key",
+            "caption": "Cơ chế Chữ ký số (Digital Signature)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Dấu thời gian (timestamp).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Mật khẩu đăng nhập hệ điều hành.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Kích thước khối ổ đĩa (block size).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Số lượng bảng trong CSDL.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Slide tr. 77 ghi rõ: kết hợp thông điệp cần ký với timestamp để chữ ký số khác nhau ở mỗi lần sử dụng.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 77",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-17",
+      "chapter": "7_DatabaseSecurity",
+      "section": "2. DAC",
+      "topic": "Phân biệt Lan truyền ngang (horizontal) và dọc (vertical)",
+      "category": "exercise",
+      "type": "true_false",
+      "difficulty": "easy",
+      "tags": [
+        "dac",
+        "grant-option"
+      ],
+      "prompt": {
+        "text": "Khi một tài khoản B được cấp quyền kèm WITH GRANT OPTION, cơ chế giới hạn lan truyền giúp kiểm soát số tài khoản được B cấp tiếp (ngang) và độ sâu của chuỗi cấp quyền (dọc).",
+        "code": null,
+        "images": []
+      },
+      "answer": true,
+      "explanation": {
+        "text": "Đúng theo chủ đề Limiting horizontal propagation & Limiting vertical propagation ở slide tr. 33–34.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 33–34",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-18",
+      "chapter": "7_DatabaseSecurity",
+      "section": "1. Introduction",
+      "topic": "Phân biệt Authentication vs Authorization (Ngân hàng)",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "authentication",
+        "authorization",
+        "real-world-db"
+      ],
+      "prompt": {
+        "text": "Khi khách hàng nhập mã PIN đúng để rút tiền ở cây ATM, đó là bước (1); còn hệ thống kiểm tra khách hàng này chỉ được rút tối đa 5 triệu/lần từ đúng tài khoản của họ là bước (2). Tên hai khái niệm (1) và (2) lần lượt là?",
+        "code": null,
+        "images": []
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "(1) Authentication (xác thực); (2) Authorization (ủy quyền).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "(1) Authorization; (2) Authentication.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "(1) Encryption; (2) Audit.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "(1) Auditing; (2) Polyinstantiation.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "Xác minh danh tính là Authentication; kiểm tra quyền được làm gì sau khi đã đăng nhập là Authorization.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 5",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-19",
+      "chapter": "7_DatabaseSecurity",
+      "section": "5. Encryption & PKI",
+      "topic": "Kiểm chứng tính an toàn của DES cũ",
+      "category": "exercise",
+      "type": "short_answer",
+      "difficulty": "easy",
+      "tags": [
+        "des",
+        "encryption",
+        "short-answer"
+      ],
+      "prompt": {
+        "text": "Thuật toán mã hóa đối xứng DES cũ chia thông điệp thành các khối 64 bit và dùng khóa có độ dài bao nhiêu bit? (Nhập một số nguyên)",
+        "code": null,
+        "images": []
+      },
+      "answer": {
+        "accepted": [
+          "56"
+        ],
+        "caseSensitive": false
+      },
+      "explanation": {
+        "text": "DES dùng khóa 56 bit nên dễ bị tấn công vét cạn (brute-force) chỉ trong vài giờ (tr. 71).",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 71",
+        "trapNote": null
+      }
+    },
+    {
+      "id": "7-EX-20",
+      "chapter": "7_DatabaseSecurity",
+      "section": "3. MAC",
+      "topic": "So sánh DAC vs RBAC trong ứng dụng doanh nghiệp web",
+      "category": "exercise",
+      "type": "single_choice",
+      "difficulty": "easy",
+      "tags": [
+        "rbac",
+        "dac",
+        "mac"
+      ],
+      "prompt": {
+        "text": "Một hệ thống thương mại điện tử có 200 nhân viên thường xuyên luân chuyển bộ phận (từ chăm sóc khách hàng sang vận hành đơn hàng). Mô hình nào giảm thiểu sai sót và công sức cấp/thu hồi quyền nhất?",
+        "code": null,
+        "images": [
+          {
+            "src": "assets/7_DatabaseSecurity/rbac_scenario.png",
+            "alt": "Quy trình phê duyệt chứng từ chi phí theo vai trò Clerk, Supervisor, Auditor",
+            "caption": "Kịch bản RBAC thực tế (Xử lý chứng từ)"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "RBAC (chỉ cần gỡ user khỏi vai trò cũ và gán vào vai trò mới).",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "b",
+          "text": "Cấp quyền DAC thủ công trên từng bảng cho từng cá nhân trong 200 nhân viên.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "c",
+          "text": "Dùng chung 1 tài khoản admin cho cả 200 nhân viên.",
+          "code": null,
+          "image": null
+        },
+        {
+          "id": "d",
+          "text": "Không phân quyền gì cả.",
+          "code": null,
+          "image": null
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "text": "RBAC quản lý quyền theo vai trò công việc nên khi nhân sự đổi vị trí chỉ cần đổi role của user thay vì rà soát hàng chục lệnh GRANT/REVOKE riêng lẻ.",
+        "slideRef": "7_DatabaseSecurity.pdf tr. 63–65",
+        "trapNote": null
+      }
+    }
+  ]
+}

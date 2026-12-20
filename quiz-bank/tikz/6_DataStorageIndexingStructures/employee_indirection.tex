@@ -1,0 +1,27 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\definecolor{hdr}{HTML}{1E3A5F}
+\definecolor{alt}{HTML}{F1F5F9}
+\begin{document}
+\begin{tabular}{cccccc}
+  \multicolumn{6}{c}{\textbf{\color{hdr}Tập tin NhânViên (10 bản ghi, bfr = 2 bản ghi/khối, sắp theo Mã)}} \\
+  \toprule
+  \textbf{Khối} & \textbf{\underline{Mã}} & \textbf{Tên} & \textbf{Phòng} & \textbf{Lương} & \textbf{KinhNghiệm} \\
+  \midrule
+  1 & 101 & An    & P1 & 12 & 2 \\
+  1 & 102 & Bình  & P1 & 15 & 3 \\
+  \rowcolor{alt} 2 & 103 & Chi   & P2 & 12 & 2 \\
+  \rowcolor{alt} 2 & 104 & Dũng  & P2 & 18 & 5 \\
+  3 & 105 & Em    & P1 & 15 & 3 \\
+  3 & 106 & Hà    & P3 & 20 & 4 \\
+  \rowcolor{alt} 4 & 107 & Khoa  & P2 & 12 & 2 \\
+  \rowcolor{alt} 4 & 108 & Lan   & P3 & 22 & 5 \\
+  5 & 109 & Minh  & P1 & 18 & 4 \\
+  5 & 110 & Nam   & P3 & 25 & 3 \\
+  \bottomrule
+\end{tabular}
+\end{document}

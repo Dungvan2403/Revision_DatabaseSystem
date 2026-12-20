@@ -1,0 +1,40 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{xcolor}
+\definecolor{cblue}{HTML}{0B3D91}
+\definecolor{cgreen}{HTML}{0B6E4F}
+\definecolor{cred}{HTML}{A31515}
+\definecolor{bg1}{HTML}{EEF2FF}
+\definecolor{bg2}{HTML}{ECFDF5}
+\begin{document}
+\begin{tikzpicture}[font=\small, cell/.style={draw=cblue, fill=bg1, minimum height=0.6cm, anchor=west, inner sep=4pt}]
+  % B-tree internal node
+  \node[font=\bfseries, text=cblue, anchor=west] at (0, 1.45) {1. Nút nội B-Tree (CÓ con trỏ dữ liệu $Pr_i$)};
+  \node[cell, minimum width=0.8cm] (bt1) at (0, 0.7) {$P_1$};
+  \node[cell, fill=white, minimum width=1.1cm] (bt2) at (bt1.east) {$K_1, {\color{cred}Pr_1}$};
+  \node[cell, minimum width=0.8cm] (bt3) at (bt2.east) {$P_2$};
+  \node[cell, fill=white, minimum width=1.1cm] (bt4) at (bt3.east) {$K_2, {\color{cred}Pr_2}$};
+  \node[cell, minimum width=0.8cm] (bt5) at (bt4.east) {$P_3$};
+  \draw[-{Stealth}, thick, draw=cred] (bt2.south) -- ++(0,-0.45) node[below, font=\scriptsize, text=cred] {Data};
+  \draw[-{Stealth}, thick, draw=cred] (bt4.south) -- ++(0,-0.45) node[below, font=\scriptsize, text=cred] {Data};
+
+  % B+-tree internal + leaf
+  \node[font=\bfseries, text=cgreen, anchor=west] at (0, -0.85) {2. Nút nội B$^+$-Tree (KHÔNG có con trỏ dữ liệu)};
+  \node[cell, draw=cgreen, fill=bg2, minimum width=0.8cm] (bp1) at (0, -1.55) {$P_1$};
+  \node[cell, draw=cgreen, fill=white, minimum width=0.85cm] (bp2) at (bp1.east) {$K_1$};
+  \node[cell, draw=cgreen, fill=bg2, minimum width=0.8cm] (bp3) at (bp2.east) {$P_2$};
+  \node[cell, draw=cgreen, fill=white, minimum width=0.85cm] (bp4) at (bp3.east) {$K_2$};
+  \node[cell, draw=cgreen, fill=bg2, minimum width=0.8cm] (bp5) at (bp4.east) {$P_3$};
+
+  \node[font=\bfseries, text=cgreen, anchor=west] at (0, -2.55) {Nút lá B$^+$-Tree (có con trỏ dữ liệu + liên kết ngang $P_{next}$)};
+  \node[cell, draw=cgreen, fill=white, minimum width=1.3cm] (l1) at (0, -3.25) {$K_1, {\color{cred}Pr_1}$};
+  \node[cell, draw=cgreen, fill=white, minimum width=1.3cm] (l2) at (l1.east) {$K_2, {\color{cred}Pr_2}$};
+  \node[cell, draw=cgreen, fill=bg2, minimum width=0.95cm] (l3) at (l2.east) {$P_{next}$};
+  \draw[-{Stealth}, thick, draw=cgreen] (l3.east) -- ++(1.1,0) node[right, font=\scriptsize, text=cgreen] {Nút lá kế tiếp};
+  \draw[-{Stealth}, thick, draw=cred] (l1.south) -- ++(0,-0.4) node[below, font=\scriptsize, text=cred] {Data};
+  \draw[-{Stealth}, thick, draw=cred] (l2.south) -- ++(0,-0.4) node[below, font=\scriptsize, text=cred] {Data};
+\end{tikzpicture}
+\end{document}

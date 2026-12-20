@@ -26,6 +26,22 @@
       "sourceSummary": "../slide/summaries/5_Normalization.pdf",
       "status": "ready",
       "questionCount": 54
+    },
+    {
+      "id": "6_DataStorageIndexingStructures",
+      "title": "6: Data Storage & Indexing Structures (bfr, Primary/Clustering/Secondary, ISAM, B-Tree/B+-Tree)",
+      "file": "data/6_DataStorageIndexingStructures.json",
+      "sourceSummary": "../slide/summaries/6_DataStorageIndexingStructures.pdf",
+      "status": "ready",
+      "questionCount": 46
+    },
+    {
+      "id": "7_DatabaseSecurity",
+      "title": "7: Database Security (C.I.A, DAC, MAC/Bell-LaPadula, RBAC, Encryption & PKI)",
+      "file": "data/7_DatabaseSecurity.json",
+      "sourceSummary": "../slide/summaries/7_DatabaseSecurity.pdf",
+      "status": "ready",
+      "questionCount": 42
     }
   ],
   "plannedChapters": [
@@ -33,8 +49,6 @@
     "2A_EntityRelationshipModel",
     "2B_EERD",
     "3A_RelationalDataModelAndRelationalMapping",
-    "3B_RelationaAlgebra",
-    "6_DataStorageIndexingStructures",
-    "7_DatabaseSecurity"
+    "3B_RelationaAlgebra"
   ]
 }

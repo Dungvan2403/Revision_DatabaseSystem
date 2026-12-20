@@ -1,0 +1,31 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{xcolor}
+\definecolor{cblue}{HTML}{0B3D91}
+\definecolor{cgreen}{HTML}{0B6E4F}
+\definecolor{cred}{HTML}{A31515}
+\definecolor{bg1}{HTML}{EEF2FF}
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  lvl/.style={draw=cblue, thick, rounded corners=5pt, fill=bg1, minimum width=2.8cm, minimum height=0.68cm, align=center, font=\bfseries}
+]
+  \node[font=\bfseries, text=cblue] at (0, 3.65) {Mô hình Bell-LaPadula (MAC — Bảo vệ tính Bí mật)};
+
+  \node[lvl, fill=red!18, draw=cred] (ts) at (0, 2.7) {Top Secret (TS)};
+  \node[lvl, fill=orange!18, draw=orange!80!black] (s) at (0, 1.8) {Secret (S)};
+  \node[lvl, fill=yellow!18, draw=yellow!60!black] (c) at (0, 0.9) {Confidential (C)};
+  \node[lvl, fill=green!14, draw=cgreen] (u) at (0, 0) {Unclassified (U)};
+
+  % No Read Up (left side)
+  \draw[-{Stealth[length=5pt]}, thick, draw=cgreen] (-1.8, 2.7) -- node[pos=0.18, left, font=\scriptsize\bfseries, text=cgreen, align=right] {ĐỌC xuống\\(Cho phép)} (-1.8, 0.9);
+  \draw[-{Stealth[length=5pt]}, thick, dashed, draw=cred] (-1.8, 0.0) -- ++(-1.55,0) |- node[left, pos=0.25, font=\scriptsize\bfseries, text=cred, align=right] {NO READ UP\\(Cấm đọc lên)} (-1.8, 1.8);
+
+  % No Write Down (right side)
+  \draw[-{Stealth[length=5pt]}, thick, draw=cgreen] (1.8, 0.9) -- node[pos=0.82, right, font=\scriptsize\bfseries, text=cgreen, align=left] {GHI lên\\(Cho phép)} (1.8, 2.7);
+  \draw[-{Stealth[length=5pt]}, thick, dashed, draw=cred] (1.8, 1.8) -- ++(1.55,0) |- node[right, pos=0.25, font=\scriptsize\bfseries, text=cred, align=left] {NO WRITE DOWN\\(*-property: cấm)} (1.8, 0.0);
+\end{tikzpicture}
+\end{document}
